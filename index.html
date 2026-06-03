@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Missionaries &amp; Cannibals</title>
+    <link rel="stylesheet" href="styles/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1>Missionaries &amp; Cannibals</h1>
+      <p class="intro">
+        Move all 3 missionaries and 3 cannibals across the river. The boat holds 1–2
+        people and can't cross empty. On either bank, cannibals must never outnumber
+        missionaries.
+      </p>
+
+      <p class="status" data-testid="status-banner" role="status" aria-live="polite"></p>
+
+      <section class="banks">
+        <div class="bank" data-testid="left-bank"></div>
+        <div class="boat" data-testid="boat-indicator"></div>
+        <div class="bank" data-testid="right-bank"></div>
+      </section>
+
+      <section class="controls">
+        <label>
+          Missionaries
+          <select data-testid="select-missionaries">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+        <label>
+          Cannibals
+          <select data-testid="select-cannibals">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+        <button type="button" data-testid="cross-button">Cross river</button>
+        <button type="button" data-testid="hint-button">Hint</button>
+        <button type="button" data-testid="solve-button">Solve</button>
+        <button type="button" data-testid="reset-button">Reset</button>
+      </section>
+
+      <section class="log">
+        <h2>Steps</h2>
+        <ol data-testid="step-log"></ol>
+      </section>
+    </main>
+
+    <!-- Classic scripts (no ES modules) so the app runs by double-clicking
+         this file (file://). Order matters: rules -> solver -> ui. -->
+    <script src="src/rules.js"></script>
+    <script src="src/solver.js"></script>
+    <script src="src/ui.js"></script>
+  </body>
+</html>
