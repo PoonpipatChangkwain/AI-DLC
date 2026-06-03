@@ -1,55 +1,74 @@
-# Missionaries & Cannibals Puzzle
+# AI-DLC — Claude Code Skill
 
-A small, client-side web app to **play** and **solve** the classic Missionaries &
-Cannibals river-crossing puzzle. Plain HTML + CSS + JavaScript (classic scripts, no
-ES modules) — no build step, no backend.
+**AI-DLC (AI-Driven Development Life Cycle)** is a Claude Code skill that runs an
+adaptive, gated software-development workflow — taking a software request from idea
+to tested code through three phases with explicit human approval gates.
 
-## The puzzle
-Three missionaries and three cannibals must cross a river. The boat carries **1 or
-2** people and **cannot cross empty**. On **either** bank, if missionaries are
-present they must **not be outnumbered** by cannibals — otherwise you lose.
-The fewest-crossings solution takes **11 trips**.
+Based on [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0).
 
-## Run the app
-No build, no server needed — **just double-click `index.html`** (it works from the
-`file://` scheme because it uses plain classic scripts, not ES modules).
+> This repository **packages and distributes the skill**. It is not an application
+> — it is meant to be dropped into a project (or your user config) so Claude Code
+> can run the AI-DLC workflow.
 
-If you prefer, you can also serve it statically:
+## What's inside
+
+```
+.claude/
+├─ skills/aidlc-rules/        # the skill itself
+│  ├─ SKILL.md                #   entry point + frontmatter
+│  ├─ reference/              #   core-workflow.md (the orchestration spec)
+│  ├─ rule-details/           #   per-stage rules, loaded on demand
+│  ├─ templates/              #   artifact templates (state, audit, questions, plan)
+│  ├─ examples/               #   worked examples
+│  ├─ scripts/                #   validate-skill.ps1, init-project.ps1
+│  └─ VERSION                 #   0.2.0
+├─ agents/
+│  └─ llm-as-judge-for-aidlc.md   # independent Opus judge for Build & Test
+├─ hooks/
+│  └─ check-judge-verdict.ps1     # Stop hook enforcing the judge verdict
+└─ settings.json              # wires up the Stop hook
+AI-DLC-v2.md                  # design notes / workflow reference
+```
+
+## Install
+
+**Per project** — copy the `.claude/` folder into the root of the project you want
+to use it in:
+
 ```bash
-python -m http.server 8000   # then visit http://localhost:8000
+cp -r .claude /path/to/your-project/
 ```
 
-### How to play
-- Pick how many missionaries/cannibals board the boat, then **Cross river**.
-- Illegal moves are rejected; a losing position ends the game.
-- **Hint** suggests the next optimal move. **Solve** lists the full optimal
-  solution from the current position. **Reset** starts over.
-
-## Run the tests
-Tests use Node's built-in test runner plus [fast-check](https://github.com/dubzzz/fast-check)
-for property-based testing.
+**For all your projects** — copy the skill into your user-level Claude config:
 
 ```bash
-npm install
-npm test
+cp -r .claude/skills/aidlc-rules ~/.claude/skills/
 ```
 
-The suite includes both example-based tests and property-based tests:
-- round-trip (state serialization), conservation/bounds invariants,
-- solution verification (every produced solution is legal, safe, and reaches the goal),
-- an oracle check (BFS vs. an independent iterative-deepening solver agree on the
-  optimal length), the fixed 11-crossing optimum, and stateful play invariants.
+> The `agents/`, `hooks/`, and `settings.json` enable the Build & Test
+> LLM-as-Judge loop. Copy them too (and merge `settings.json` into your existing
+> one) if you want that gate enforced.
 
-## Project layout
-```
-index.html            # entry point (loads the 3 classic scripts in order)
-src/rules.js          # pure puzzle rules (no DOM) — UMD: browser global + CommonJS
-src/solver.js         # BFS optimal solver + hint (+ test-only oracle)
-src/ui.js             # DOM controller (classic script)
-styles/styles.css
-tests/                # node --test + fast-check (CommonJS)
+## Use
+
+Once installed, just ask Claude Code to build something — the skill triggers on
+phrases like *"build a …"*, *"implement …"*, *"design the architecture for …"*,
+*"add a feature to …"*, or an explicit *"use AI-DLC"*. You can also invoke it
+directly with `/aidlc-rules`.
+
+The workflow runs three phases — 🔵 **Inception** (what & why) → 🟢 **Construction**
+(how, with an LLM-as-Judge quality loop) → 🟡 **Operations** (deploy & run) — with
+exactly **4 human approval gates**. All workflow artifacts are written under an
+`aidlc-docs/` folder in the target project. See
+[SKILL.md](.claude/skills/aidlc-rules/SKILL.md) for the full contract.
+
+## Validate the skill
+
+```powershell
+powershell -File .claude/skills/aidlc-rules/scripts/validate-skill.ps1
 ```
 
-> Note: the core files are written in a small UMD style so the **browser** loads
-> them as classic scripts (double-click friendly) while **Node** loads them as
-> CommonJS for the test suite — one source of truth, no build step.
+## License
+
+The skill is based on [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows),
+licensed MIT-0.
