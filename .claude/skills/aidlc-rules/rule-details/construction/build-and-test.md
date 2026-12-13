@@ -49,7 +49,7 @@ rubric itself lives in the agent definition; keep this file and that agent in sy
 ```
 iteration = 1
 verdict = invoke_subagent("llm-as-judge-for-aidlc", code, requirements, tests, iteration)
-while verdict.total < 75 and iteration <= 5:
+while verdict.total < 75 and iteration < 5:
     apply_fixes(verdict.issues)   # YOU (main agent) edit the real source files
     rerun_tests()
     iteration += 1
@@ -93,14 +93,15 @@ Judge: llm-as-judge-for-aidlc (independent Opus subagent) - final total: [N]/100
 ```
 
 > **⚠️ Enforced by a Stop hook.** The `Judge: llm-as-judge-for-aidlc ...` line above is
-> **required** — the `.claude/hooks/check-judge-verdict.ps1` Stop hook blocks the turn
-> from ending if Build & Test is marked complete without an independent judge verdict
+> **required** — the `.claude/hooks/check-judge-verdict.js` Stop hook blocks the turn
+> from ending if Build & Test is marked complete without a passing judge verdict
 > recorded here. Write it from the SUBAGENT's actual VERDICT, never a self-assessment.
 
 ---
 
 ## Step 4: Update state & audit
-Mark Build and Test complete in `aidlc-state.md`; log in `audit.md`.
+Mark Build and Test `COMPLETE` in `aidlc-state.md` only if the final verdict passed
+(total >= 75). If it escalated, mark it `ESCALATED` instead. Log in `audit.md`.
 
 ---
 

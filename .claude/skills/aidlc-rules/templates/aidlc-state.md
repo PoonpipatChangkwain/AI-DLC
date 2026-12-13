@@ -26,7 +26,7 @@
 | Workflow Planning | [...] | Gate 3 | [...] |
 | Application Design | [...] | — | [...] |
 | Units Generation | [...] | — | [...] |
-| Build and Test (LLM-as-Judge) | [...] | Gate 4 | [...] |
+| Build and Test (LLM-as-Judge) | [... / ESCALATED] | Gate 4 | [...] |
 | Operations | [...] | — | [...] |
 
 ## Extension Configuration

@@ -430,11 +430,12 @@ Infrastructure Design into ONE stage that writes (at most) a single
      (Agent/Task tool, `subagent_type: "llm-as-judge-for-aidlc"`). Do NOT grade your
      own code — the writer must not be the judge. It returns a structured VERDICT
      (per-dimension scores, total, pass, issues). **Threshold = 75. Max 5 iterations.**
-   - `while total < 75 and iteration <= 5:` the MAIN agent applies the verdict's
+   - `while total < 75 and iteration < 5:` the MAIN agent applies the verdict's
      fixes → re-test → re-invoke the judge. Log each iteration's verdict in
      build-and-test-summary.md.
    - `total >= 75` → proceed to Gate 4. Iteration 5 still below 75 → STOP and
-     **escalate to human review** with the judge's unresolved issues.
+     **escalate to human review** with the judge's unresolved issues
+     (mark the stage `ESCALATED`, not `COMPLETE`, in aidlc-state.md).
 5. Write a single `aidlc-docs/construction/build-and-test/build-and-test-summary.md`
    (build status + test results + per-iteration judge scores). Do NOT split into
    separate build/unit/integration/performance instruction files.

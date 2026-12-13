@@ -25,7 +25,7 @@ Based on [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (
 ├─ agents/
 │  └─ llm-as-judge-for-aidlc.md   # independent Opus judge for Build & Test
 ├─ hooks/
-│  └─ check-judge-verdict.ps1     # Stop hook enforcing the judge verdict
+│  └─ check-judge-verdict.js      # Stop hook enforcing the judge verdict
 └─ settings.json              # wires up the Stop hook
 AI-DLC-v2.md                  # design notes / workflow reference
 ```
@@ -47,7 +47,8 @@ cp -r .claude/skills/aidlc-rules ~/.claude/skills/
 
 > The `agents/`, `hooks/`, and `settings.json` enable the Build & Test
 > LLM-as-Judge loop. Copy them too (and merge `settings.json` into your existing
-> one) if you want that gate enforced.
+> one) if you want that gate enforced. The hook needs Node.js on your `PATH`;
+> without it the gate is not enforced.
 
 ## Use
 
