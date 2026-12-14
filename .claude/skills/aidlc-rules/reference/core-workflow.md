@@ -285,7 +285,7 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 **Note**: If Requirements Analysis executed, Stories can reference and build upon those requirements.
 
 **User Stories has two parts within one stage**:
-1. **Part 1 - Planning**: Create story plan with questions, collect answers, analyze for ambiguities, get approval
+1. **Part 1 - Planning**: Create story plan with questions, collect answers, analyze for ambiguities
 2. **Part 2 - Generation**: Execute approved plan to generate stories and personas
 
 **Execution**:

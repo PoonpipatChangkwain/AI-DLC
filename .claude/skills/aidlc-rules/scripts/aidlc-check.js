@@ -262,7 +262,7 @@ function main(argv) {
     return passed ? 0 : 1;
 }
 
-module.exports = { loadConfig, fingerprint, verifyLock, runOne, CONFIG, RESULTS, LOCK, ConfigError };
+module.exports = { loadConfig, fingerprint, verifyLock, RESULTS, ConfigError };
 
 if (require.main === module) {
     try {

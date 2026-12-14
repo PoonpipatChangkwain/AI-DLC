@@ -1,15 +1,13 @@
 # Units Generation - Detailed Steps
 
-> **⛔ GATE NOTE (v0.2):** Units Generation is **NOT** one of the 4 human gates. Any
-> "Wait for Explicit Approval" / approval-menu step below is **SUPERSEDED** by the
-> GATE POLICY in core-workflow.md — present a brief ≤3-line completion note and
-> **auto-proceed** into the Construction per-unit loop. Ask a blocking *question*
-> only if you genuinely cannot decompose without it.
+> **Not a human gate.** Units Generation auto-proceeds: when done, give a ≤3-line note and
+> continue. Ask a blocking question (in a question file) only if you cannot proceed
+> without the answer. The overall plan is approved at Gate 3.
 
 ## Overview
 This stage decomposes the system into manageable units of work through two integrated parts:
-- **Part 1 - Planning**: Create decomposition plan with questions, collect answers, analyze for ambiguities, get approval
-- **Part 2 - Generation**: Execute approved plan to generate unit artifacts
+- **Part 1 - Planning**: Create decomposition plan with questions, collect answers, analyze for ambiguities
+- **Part 2 - Generation**: Execute the plan to generate unit artifacts
 
 **DEFINITION**: A unit of work is a logical grouping of stories for development purposes. For microservices, each unit becomes an independently deployable service. For monoliths, the single unit represents the entire application with logical modules.
 
@@ -86,84 +84,44 @@ Before proceeding, you MUST carefully review all user answers for:
 ## Step 8: MANDATORY Follow-up Questions
 If the analysis in step 7 reveals ANY ambiguous answers, you MUST:
 - Add specific follow-up questions to the plan document using [Answer]: tags
-- DO NOT proceed to approval until all ambiguities are resolved
+- DO NOT proceed until all ambiguities are resolved
 - Examples of required follow-ups:
   - "You mentioned 'mix of A and B' - what specific criteria should determine when to use A vs B?"
   - "You said 'somewhere between A and B' - can you define the exact middle ground approach?"
   - "You indicated 'not sure' - what additional information would help you decide?"
   - "You mentioned 'depends on complexity' - how do you define complexity levels?"
 
-## Step 9: Request Approval
-- Ask: "**Unit of work plan complete. Review the plan in aidlc-docs/inception/plans/unit-of-work-plan.md. Ready to proceed to generation?**"
-- DO NOT PROCEED until user confirms
-
-## Step 10: Log Approval
-- Log prompt and response in audit.md with timestamp
-- Use ISO 8601 timestamp format
-- Include complete approval prompt text
-
-## Step 11: Update Progress
-- Mark Units Generation Part 1 (Planning) complete in aidlc-state.md
-- Update the "Current Status" section
-- Prepare for transition to Units Generation Part 2 (Generation)
+## Step 9: Update Progress
+- Mark Units Generation Part 1 (Planning) complete in aidlc-state.md and continue to Part 2
 
 ---
 
 # PART 2: GENERATION
 
-## Step 12: Load Unit of Work Plan
+## Step 10: Load Unit of Work Plan
 - [ ] Read the complete plan from `aidlc-docs/inception/plans/unit-of-work-plan.md`
 - [ ] Identify the next uncompleted step (first [ ] checkbox)
 - [ ] Load the context and requirements for that step
 
-## Step 13: Execute Current Step
+## Step 11: Execute Current Step
 - [ ] Perform exactly what the current step describes
 - [ ] Generate unit artifacts as specified in the plan
-- [ ] Follow the approved decomposition approach from Planning
+- [ ] Follow the decomposition approach from Planning
 - [ ] Use the criteria and boundaries specified in the plan
 
-## Step 14: Update Progress
+## Step 12: Update Progress
 - [ ] Mark the completed step as [x] in the unit of work plan
 - [ ] Update `aidlc-docs/aidlc-state.md` current status
 - [ ] Save all generated artifacts
 
-## Step 15: Continue or Complete
-- [ ] If more steps remain, return to Step 12
+## Step 13: Continue or Complete
+- [ ] If more steps remain, return to Step 10
 - [ ] If all steps complete, verify units are ready for design stages
 - [ ] Mark Units Generation stage as complete
 
-## Step 16: Present Completion Message
-
-```markdown
-# 🔧 Units Generation Complete
-
-[AI-generated summary of units and decomposition created in bullet points]
-
-> **📋 <u>**REVIEW REQUIRED:**</u>**  
-> Please examine the units generation artifacts at: `aidlc-docs/inception/application-design/`
-
-> **🚀 <u>**WHAT'S NEXT?**</u>**
->
-> **You may:**
->
-> 🔧 **Request Changes** - Ask for modifications to the units generation if required
-> ✅ **Approve & Continue** - Approve units and proceed to **CONSTRUCTION PHASE**
-```
-
-## Step 17: Wait for Explicit Approval
-- Do not proceed until the user explicitly approves the units generation
-- Approval must be clear and unambiguous
-- If user requests changes, update the units and repeat the approval process
-
-## Step 18: Record Approval Response
-- Log the user's approval response with timestamp in `aidlc-docs/audit.md`
-- Include the exact user response text
-- Mark the approval status clearly
-
-## Step 19: Update Progress
-- Mark Units Generation stage complete in `aidlc-docs/aidlc-state.md`
-- Update the "Current Status" section
-- Prepare for transition to CONSTRUCTION PHASE
+## Step 14: Finish
+- Mark Units Generation complete in `aidlc-docs/aidlc-state.md`; log any user input in `audit.md`
+- Present a ≤3-line note (units and their dependencies) and continue to Construction
 
 ---
 
@@ -174,7 +132,6 @@ If the analysis in step 7 reveals ANY ambiguous answers, you MUST:
 - Use [Answer]: tag format for all questions
 - Analyze all answers for ambiguities before proceeding
 - Resolve ALL ambiguities with follow-up questions
-- Get explicit user approval before generation
 
 ### Generation Phase Rules
 - **NO HARDCODED LOGIC**: Only execute what's written in the unit of work plan
@@ -185,7 +142,6 @@ If the analysis in step 7 reveals ANY ambiguous answers, you MUST:
 
 ## Completion Criteria
 - All planning questions answered and ambiguities resolved
-- User approval obtained for the plan
 - All steps in unit of work plan marked [x]
 - All unit artifacts generated according to plan:
   - `unit-of-work.md` with unit definitions

@@ -8,12 +8,11 @@
 ### Question File Format
 
 #### File Naming Convention
-- Use descriptive names: `{phase-name}-questions.md`
-- Examples:
-  - `classification-questions.md`
-  - `requirements-questions.md`
-  - `story-planning-questions.md`
-  - `design-questions.md`
+- Use descriptive names: `{topic}-questions.md`, next to the stage's other documents
+- Names used by the stages:
+  - `aidlc-docs/inception/requirements/requirement-verification-questions.md`
+  - `aidlc-docs/operations/deploy-decision-questions.md`
+  - follow-ups: `{topic}-clarification-questions.md`
 
 #### Question Structure
 Every question must include meaningful options plus "Other" as the last option:
@@ -288,8 +287,8 @@ D) [Clear option 4]
 1. Bug fix scope vs. codebase impact (Q1 vs Q2)
 2. Low risk vs. breaking changes (Q7 vs Q4)
 
-I've created classification-clarification-questions.md with 2 questions to resolve these.
-Please answer these clarifying questions before I can proceed with classification."
+I've created requirements-clarification-questions.md with 2 questions to resolve these.
+Please answer them before I continue with Requirements Analysis."
 ```
 
 ### Best Practices

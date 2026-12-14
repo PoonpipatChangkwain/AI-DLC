@@ -28,7 +28,6 @@ Based on [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (
 │  ├─ check-judge-verdict.js      # Stop hook: passing judge verdict before Gate 4
 │  └─ check-verification.js       # Stop hook: green, fresh, locked checks before Gate 4
 └─ settings.json              # wires up the Stop hook
-AI-DLC-v2.md                  # design notes / workflow reference
 ```
 
 ## Install

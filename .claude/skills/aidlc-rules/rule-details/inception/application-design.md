@@ -1,10 +1,10 @@
 # Application Design - Detailed Steps
 
-> **⛔ GATE NOTE (v0.2):** Application Design is **NOT** one of the 4 human gates. Any
-> "Wait for Explicit Approval" / approval-menu step below is **SUPERSEDED** by the
-> GATE POLICY in core-workflow.md — present a brief ≤3-line completion note and
-> **auto-proceed**. Keep output minimal (write `docs/ARCHITECTURE.md` only if the
-> architecture is non-trivial). Ask a blocking *question* only if truly necessary.
+> **Not a human gate.** Application Design auto-proceeds: when done, give a ≤3-line note and
+> continue. Ask a blocking question (in a question file) only if you cannot proceed
+> without the answer. The overall plan is approved at Gate 3.
+
+Write `docs/ARCHITECTURE.md` only if the architecture is non-trivial.
 
 ## Purpose
 **High-level component identification and service layer design**
@@ -86,7 +86,7 @@ Before proceeding, you MUST carefully review all user answers for:
 ### 9. MANDATORY Follow-up Questions
 If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
 - Add specific follow-up questions to the plan document using [Answer]: tags
-- DO NOT proceed to approval until all ambiguities are resolved
+- DO NOT proceed until all ambiguities are resolved
 - Examples of required follow-ups:
   - "You mentioned 'mix of A and B' - what specific criteria should determine when to use A vs B?"
   - "You said 'somewhere between A and B' - can you define the exact middle ground approach?"
@@ -94,7 +94,7 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
   - "You mentioned 'depends on complexity' - how do you define complexity levels?"
 
 ### 10. Generate Application Design Artifacts
-- Execute the approved plan to generate design artifacts
+- Execute the plan to generate design artifacts
 - Create `aidlc-docs/inception/application-design/components.md` with:
   - Component name and purpose
   - Component responsibilities
@@ -114,42 +114,6 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
   - Data flow diagrams
 - Create `aidlc-docs/inception/application-design/application-design.md` that consolidates the multiple design docs created above in a single doc.
 
-### 11. Log Approval
-- Log approval prompt with timestamp in `aidlc-docs/audit.md`
-- Include complete approval prompt text
-- Use ISO 8601 timestamp format
-
-### 12. Present Completion Message
-
-```markdown
-# 🏗️ Application Design Complete
-
-[AI-generated summary of application design artifacts created in bullet points]
-
-> **📋 <u>**REVIEW REQUIRED:**</u>**  
-> Please examine the application design artifacts at: `aidlc-docs/inception/application-design/`
-
-> **🚀 <u>**WHAT'S NEXT?**</u>**
->
-> **You may:**
->
-> 🔧 **Request Changes** - Ask for modifications to the application design if required
-> [IF Units Generation is skipped:]
-> 📝 **Add Units Generation** - Choose to include **Units Generation** stage (currently skipped)
-> ✅ **Approve & Continue** - Approve design and proceed to **[Units Generation/CONSTRUCTION PHASE]**
-```
-
-### 13. Wait for Explicit Approval
-- Do not proceed until the user explicitly approves the application design
-- Approval must be clear and unambiguous
-- If user requests changes, update the design and repeat the approval process
-
-### 14. Record Approval Response
-- Log the user's approval response with timestamp in `aidlc-docs/audit.md`
-- Include the exact user response text
-- Mark the approval status clearly
-
-### 15. Update Progress
-- Mark Application Design stage complete in `aidlc-docs/aidlc-state.md`
-- Update the "Current Status" section
-- Prepare for transition to next stage
+### 11. Finish
+- Mark Application Design complete in `aidlc-docs/aidlc-state.md`; log any user input in `audit.md`
+- Present a ≤3-line note (components, the allowed/forbidden dependency list, file paths) and continue

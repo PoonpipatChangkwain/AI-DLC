@@ -1,10 +1,8 @@
 # User Stories - Detailed Steps
 
-> **⛔ GATE NOTE (v0.2):** User Stories is **NOT** one of the 4 human gates. Any
-> "Wait for Explicit Approval" / approval-menu step below is **SUPERSEDED** by the
-> GATE POLICY in core-workflow.md — present a brief ≤3-line completion note and
-> **auto-proceed** (the plan is approved later at Gate 3). Still ask a blocking
-> *question* only if you genuinely cannot write the stories without it.
+> **Not a human gate.** User Stories auto-proceeds: when done, give a ≤3-line note and
+> continue. Ask a blocking question (in a question file) only if you cannot proceed
+> without the answer. The overall plan is approved at Gate 3.
 
 ## Purpose
 **Convert requirements into user-centered stories with acceptance criteria**
@@ -197,7 +195,7 @@ Before proceeding, you MUST carefully review all user answers for:
 ## Step 10: MANDATORY Follow-up Questions
 If the analysis in step 9 reveals ANY ambiguous answers, you MUST:
 - Create a separate clarification questions file using [Answer]: tags
-- DO NOT proceed to approval until ALL ambiguities are completely resolved
+- DO NOT proceed until ALL ambiguities are completely resolved
 - **CRITICAL**: Be thorough - ask follow-up questions for every unclear response
 - Examples of required follow-ups:
   - "You mentioned 'mix of A and B' - what specific criteria should determine when to use A vs B?"
@@ -214,98 +212,34 @@ If the analysis in step 9 reveals ANY ambiguous answers, you MUST:
 - Avoid creating development timelines or sprint planning
 - Keep focus on story structure and format decisions
 
-## Step 12: Log Approval Prompt
-- Before asking for approval, log the prompt with timestamp in `aidlc-docs/audit.md`
-- Include the complete approval prompt text
-- Use ISO 8601 timestamp format
-
-## Step 13: Wait for Explicit Approval of Plan
-- Do not proceed until the user explicitly approves the story approach
-- Approval must be clear and unambiguous
-- If user requests changes, update the plan and repeat the approval process
-
-## Step 14: Record Approval Response
-- Log the user's approval response with timestamp in `aidlc-docs/audit.md`
-- Include the exact user response text
-- Mark the approval status clearly
-
 ---
 
 # PART 2: GENERATION
 
-## Step 15: Load Story Generation Plan
+## Step 12: Load Story Generation Plan
 - [ ] Read the complete story plan from `aidlc-docs/inception/plans/story-generation-plan.md`
 - [ ] Identify the next uncompleted step (first [ ] checkbox)
 - [ ] Load the context and requirements for that step
 
-## Step 16: Execute Current Step
+## Step 13: Execute Current Step
 - [ ] Perform exactly what the current step describes
 - [ ] Generate story artifacts as specified in the plan
-- [ ] Follow the approved methodology and format from Planning
+- [ ] Follow the methodology and format from Planning
 - [ ] Use the story breakdown approach specified in the plan
 
-## Step 17: Update Progress
+## Step 14: Update Progress
 - [ ] Mark the completed step as [x] in the story generation plan
 - [ ] Update `aidlc-docs/aidlc-state.md` current status
 - [ ] Save all generated artifacts
 
-## Step 18: Continue or Complete Generation
-- [ ] If more steps remain, return to Step 15
+## Step 15: Continue or Complete Generation
+- [ ] If more steps remain, return to Step 12
 - [ ] If all steps complete, verify stories are ready for next stage
 - [ ] Ensure all mandatory artifacts are generated
 
-## Step 19: Log Approval Prompt
-- Before asking for approval, log the prompt with timestamp in `aidlc-docs/audit.md`
-- Include the complete approval prompt text
-- Use ISO 8601 timestamp format
-
-## Step 20: Present Completion Message
-- Present completion message in this structure:
-     1. **Completion Announcement** (mandatory): Always start with this:
-
-```markdown
-# 📚 User Stories Complete
-```
-
-     2. **AI Summary** (optional): Provide structured bullet-point summary of generated stories
-        - Format: "User stories generation has created [description]:"
-        - List key personas generated (bullet points)
-        - List user stories created with counts and organization
-        - Mention story structure and compliance (INVEST criteria, acceptance criteria)
-        - DO NOT include workflow instructions ("please review", "let me know", "proceed to next phase", "before we proceed")
-        - Keep factual and content-focused
-     3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
-
-```markdown
-> **📋 <u>**REVIEW REQUIRED:**</u>**  
-> Please examine the user stories and personas at: `aidlc-docs/inception/user-stories/stories.md` and `aidlc-docs/inception/user-stories/personas.md`
-
-
-
-> **🚀 <u>**WHAT'S NEXT?**</u>**
->
-> **You may:**
->
-> 🔧 **Request Changes** -  Ask for modifications to the stories or personas based on your review  
-> ✅ **Approve & Continue** - Approve user stories and proceed to **Workflow Planning**
-
----
-```
-
-## Step 21: Wait for Explicit Approval of Generated Stories
-- Do not proceed until the user explicitly approves the generated stories
-- Approval must be clear and unambiguous
-- If user requests changes, update stories and repeat the approval process
-
-## Step 22: Record Approval Response
-- Log the user's approval response with timestamp in `aidlc-docs/audit.md`
-- Include the exact user response text
-- Mark the approval status clearly
-
-## Step 23: Update Progress
-- Mark User Stories stage complete in `aidlc-state.md`
-- Update the "Current Status" section
-- Prepare for transition to next stage
+## Step 16: Finish
+- Mark User Stories complete in `aidlc-state.md`; log any user input in `audit.md`
+- Present a ≤3-line note (personas and story counts, file paths) and continue
 
 ---
 
@@ -315,7 +249,6 @@ If the analysis in step 9 reveals ANY ambiguous answers, you MUST:
 - **CONTEXT-APPROPRIATE QUESTIONS**: Only ask questions relevant to this specific context
 - **MANDATORY ANSWER ANALYSIS**: Always analyze answers for ambiguities before proceeding
 - **NO PROCEEDING WITH AMBIGUITY**: Must resolve all vague answers before generation
-- **EXPLICIT APPROVAL REQUIRED**: User must approve plan before generation starts
 
 ## Generation Phase Rules
 - **NO HARDCODED LOGIC**: Only execute what's written in the story generation plan
@@ -326,8 +259,6 @@ If the analysis in step 9 reveals ANY ambiguous answers, you MUST:
 
 ## Completion Criteria
 - All planning questions answered and ambiguities resolved
-- Story plan explicitly approved by user
 - All steps in story generation plan marked [x]
 - All story artifacts generated according to plan (stories.md, personas.md)
-- Generated stories explicitly approved by user
 - Stories verified and ready for next stage
