@@ -20,7 +20,7 @@ Based on [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (
 │  ├─ rule-details/           #   per-stage rules, loaded on demand
 │  ├─ templates/              #   artifact templates (state, audit, questions, plan)
 │  ├─ examples/               #   worked examples
-│  ├─ scripts/                #   aidlc-check.js, validate-skill.js
+│  ├─ scripts/                #   aidlc-check.js, validate-skill.js, code-map/
 │  └─ VERSION                 #   0.2.0
 ├─ agents/
 │  └─ llm-as-judge-for-aidlc.md   # independent Opus judge for Build & Test
@@ -62,6 +62,15 @@ The workflow runs three phases — 🔵 **Inception** (what & why) → 🟢 **Co
 exactly **4 human approval gates**. All workflow artifacts are written under an
 `aidlc-docs/` folder in the target project. See
 [SKILL.md](.claude/skills/aidlc-rules/SKILL.md) for the full contract.
+
+## Code map for newcomers
+
+Reverse Engineering (and Build and Test, for the final code) produces
+`aidlc-docs/.../code-map.html`: a clickable map of the repo's real dependencies — Python
+imports, TS/JS imports, and Kubernetes / docker-compose / Dockerfile / script references.
+Click a part to see its file and line, what it uses, what uses it, and a plain-language
+explanation. Facts come from tools; explanations are written by the agent and labelled
+as such. One file, opens offline.
 
 ## Verification environment
 

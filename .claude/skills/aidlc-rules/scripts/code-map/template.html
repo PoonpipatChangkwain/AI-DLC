@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="An interactive dependency map of a code repository. Click any box (a Kubernetes deployment, service, script or host folder) to see what it is, the exact file and line it came from, what it depends on and what uses it. Includes search, filters and a list of findings, like a clickable architecture diagram or code map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5b6170,#9aa1b2);--line:light-dark(#d9dce3,#2a2f3a);--panel:light-dark(#f6f7f9,#161a22);--blue:light-dark(#0b4f8a,#6fa8e8);--red:light-dark(#c1121f,#ff6b6b);--soft:light-dark(#e7eef7,#1b2635)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Thai","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Literata,"Noto Sans Thai",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+code{overflow-wrap:anywhere;font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:22px 20px 10px;border-top:6px solid var(--blue);max-width:1600px;margin:auto}
+header h1{font-size:clamp(26px,3.4vw,40px)}
+header p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.find{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 4px;max-width:1600px;margin:auto}
+.find button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:14px;min-height:44px}
+.find button b{color:var(--red);font-weight:600;margin-inline-end:6px}
+.find button[aria-pressed=true]{border-color:var(--red);background:var(--soft)}
+</style>
+<header>
+  <h1>__TITLE__</h1>
+  <p id="src"></p>
+</header>
+<nav class="find" id="finds"></nav>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;max-width:1600px;margin:auto}
+.bar input{font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;flex:1 1 220px;max-width:340px}
+.bar .grp{display:flex;flex-wrap:wrap;gap:6px}
+.bar .grp button,.bar .act{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:44px;font-size:14px}
+.bar .grp button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;max-width:1600px;margin:auto;border-top:1px solid var(--line)}
+#cy{height:calc(100vh - 210px);min-height:520px;background:var(--bg)}
+aside{border-inline-start:1px solid var(--line);background:var(--panel);padding:18px 18px 28px;overflow-y:auto;height:calc(100vh - 210px);min-height:520px}
+@media(max-width:900px){main{grid-template-columns:1fr}#cy{height:62vh;min-height:420px}aside{height:auto;border-inline-start:0;border-top:1px solid var(--line)}}
+aside h2{font-size:24px;margin:4px 0 2px;overflow-wrap:anywhere}
+.kind{display:inline-block;font-size:13px;color:#fff;background:var(--blue);border-radius:4px;padding:1px 8px}
+.kind.warn{background:var(--red)}
+aside h3{font-size:14px;margin:18px 0 6px;color:var(--mute);font-weight:600}
+aside dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}
+aside dt{color:var(--mute)}aside dd{margin:0}
+.args{margin:0;padding:0;list-style:none;font-size:13px}
+.args li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.ai{border-inline-start:3px solid var(--blue);background:var(--bg);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
+.ai small{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
+.rel{list-style:none;margin:0;padding:0}
+.rel li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rel button{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:28px;text-align:start}
+.rel small{display:block;color:var(--mute);font-size:13px}
+.hint{color:var(--mute);font-size:14px}
+</style>
+<div class="bar">
+  <input id="q" type="search">
+  <div class="grp" id="grp"></div>
+  <button class="act" id="fit"></button>
+</div>
+<main>
+  <div id="cy" role="img"></div>
+  <aside id="panel" aria-live="polite"><p class="hint">…</p></aside>
+</main>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>/*__LIBS__*/</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const T = ({
+  th: {search:'ค้นหาชื่อหรือคำอธิบาย', groups:'กรองตามกลุ่ม', fit:'ดูทั้งหมด', graph:'ผังการพึ่งพา กดที่กล่องเพื่อดูรายละเอียด', findings:'สิ่งที่พบ',
+       sub:(s,n,e,d) => `${s} · ${n} ส่วน · ${e} เส้น · สร้างเมื่อ ${d} · ทุกเส้นมาจากไฟล์และบรรทัดจริงที่เครื่องมือเจอ · กดที่กล่องเพื่อดูว่าคืออะไร พึ่งใคร และใครใช้มัน`,
+       facts:'ข้อเท็จจริงจากไฟล์ (เครื่องมือดึงมา)', note:'คำอธิบาย', ai:'AI เขียนจากการอ่านไฟล์ ตรวจกับโค้ดก่อนเชื่อ', related:'เกี่ยวกับสิ่งที่พบ',
+       out:'พึ่งพา / เรียกใช้', inn:'ถูกใช้โดย', noOut:'ไม่ได้พึ่งอะไรในผังนี้', noIn:'ไม่มีอะไรในผังนี้เรียกมัน', parts:'ส่วนที่เกี่ยวข้อง',
+       idle:'กดที่กล่องใดก็ได้เพื่อดูรายละเอียด หรือเลือกสิ่งที่พบด้านบน', finding:'สิ่งที่พบ'},
+  en: {search:'Search names or notes', groups:'Filter by group', fit:'Show all', graph:'Dependency map. Click a box for details.', findings:'Findings',
+       sub:(s,n,e,d) => `${s} · ${n} parts · ${e} links · generated ${d} · every link comes from a real file and line found by a tool · click a box to see what it is, what it uses and what uses it`,
+       facts:'Facts from the files (tool-extracted)', note:'Explanation', ai:'Written by AI from reading the files. Check against the code before relying on it.', related:'Related findings',
+       out:'Uses / calls', inn:'Used by', noOut:'Uses nothing in this map', noIn:'Nothing in this map uses it', parts:'Parts involved',
+       idle:'Click any box for details, or pick a finding above.', finding:'Finding'}
+})[D.lang === 'th' ? 'th' : 'en'];
+const tx = k => (T || {})[k] ?? k;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+const q = document.getElementById('q');
+q.placeholder = tx('search'); q.setAttribute('aria-label', tx('search'));
+document.getElementById('grp').setAttribute('aria-label', tx('groups'));
+document.getElementById('fit').textContent = tx('fit');
+document.getElementById('cy').setAttribute('aria-label', tx('graph'));
+document.getElementById('finds').setAttribute('aria-label', tx('findings'));
+document.getElementById('src').textContent = T.sub(D.source, D.nodes.length, D.edges.length, D.generated);
+
+const GROUPS = [...new Set(D.nodes.map(n => n.group))].sort((a, b) => D.nodes.filter(n => n.group === b).length - D.nodes.filter(n => n.group === a).length);
+const LIGHT = [['#0b4f8a','#ffffff'],['#e7eef7','#10131a'],['#fbf4dc','#3d3208'],['#ecf4ed','#163019'],['#fde8ea','#5c0a10'],['#eef0f3','#10131a'],['#efe8f7','#2b1640'],['#e3f3f3','#0d3333']];
+const DARK  = [['#2a5fa0','#ffffff'],['#1f2a3a','#e8eaf0'],['#2b2717','#efe5c4'],['#18231b','#d6e9d8'],['#3a1f24','#ffd9dc'],['#22262f','#cfd3dc'],['#2a2236','#e6dcf5'],['#14292a','#cdeeee']];
+const DASHED = new Set(['script', 'Dockerfile', 'image']);
+function isDark(){ const th = document.documentElement.dataset.theme; return th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); }
+function styles(){
+  const dark = isDark(), pal = dark ? DARK : LIGHT;
+  const p = dark ? {edge:'#6b7385', hot:'#6fa8e8', red:'#ff6b6b', ink:'#e8eaf0', bg:'#0f1217'} : {edge:'#8a90a0', hot:'#0b4f8a', red:'#c1121f', ink:'#10131a', bg:'#ffffff'};
+  return [
+    {selector:'node', style:{'shape':'round-rectangle','width':'data(w)','height':44,'label':'data(text)','text-wrap':'wrap','text-max-width':'210px','font-size':13,'font-family':'Noto Sans Thai, system-ui, sans-serif','text-valign':'center','text-halign':'center','border-width':1,'border-color':p.edge}},
+    ...GROUPS.map((g, i) => ({selector:`node[group="${g.replace(/"/g, '')}"]`, style:{'background-color':pal[i % pal.length][0],'color':pal[i % pal.length][1]}})),
+    {selector:'node[kind="hostPath"], node[kind="folder"]', style:{'shape':'tag'}},
+    {selector:'node[dashed]', style:{'border-style':'dashed','border-width':1.5}},
+    {selector:'node[missing]', style:{'border-style':'dotted','border-width':2,'border-color':p.red}},
+    {selector:'edge', style:{'width':1.3,'line-color':p.edge,'target-arrow-color':p.edge,'target-arrow-shape':'triangle','curve-style':'bezier','arrow-scale':.9,'font-size':10,'color':p.ink,'text-background-color':p.bg,'text-background-opacity':.9,'text-background-padding':'2px','text-rotation':'autorotate'}},
+    {selector:'edge[dashed]', style:{'line-style':'dashed'}},
+    {selector:'.show-label', style:{'label':'data(rel)'}},
+    {selector:'edge.hot', style:{'line-color':p.hot,'target-arrow-color':p.hot,'width':2.4}},
+    {selector:'node.hot', style:{'border-color':p.hot,'border-width':3}},
+    {selector:'.match', style:{'border-color':p.red,'border-width':3}},
+    {selector:'.faded', style:{'opacity':.16}},
+    {selector:':selected', style:{'border-color':p.red,'border-width':4}}
+  ];
+}
+const findNodes = new Set(D.findings.flatMap(f => f.nodes));
+const els = [
+  ...D.nodes.map(n => ({data:{id:n.id, kind:n.kind, group:n.group, text:`${n.label}\n${n.kind}`,
+     w:Math.min(240, Math.max(n.label.length, n.kind.length) * 7.6 + 28),
+     ...(DASHED.has(n.kind) ? {dashed:1} : {}), ...(n.facts.missing ? {missing:1} : {})}})),
+  ...D.edges.map((e, i) => ({data:{id:'e'+i, source:e.from, target:e.to, rel:e.rel,
+     ...((DASHED.has((byId[e.from]||{}).kind) || DASHED.has((byId[e.to]||{}).kind)) ? {dashed:1} : {})}}))
+];
+const cy = cytoscape({container:document.getElementById('cy'), elements:els, style:styles(), wheelSensitivity:.25, minZoom:.08, maxZoom:2.5,
+  layout:{name:'dagre', rankDir:'LR', nodeSep:22, rankSep:110, edgeSep:8}});
+const refreshStyle = () => cy.style(styles());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshStyle);
+const themeWatch = new MutationObserver(refreshStyle); themeWatch.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+const panel = document.getElementById('panel');
+function fitTo(eles, pad = 50){ cy.maxZoom(1.15); cy.animate({fit:{eles, padding:pad}, duration:280, complete:() => cy.maxZoom(2.5)}); }
+function clearMarks(){ cy.elements().removeClass('faded hot show-label match'); cy.$(':selected').unselect(); }
+function focusSet(nodes, edges){
+  cy.batch(() => { clearMarks(); cy.elements().addClass('faded'); nodes.removeClass('faded'); edges.removeClass('faded').addClass('hot show-label'); });
+}
+function factValue(v){
+  if (Array.isArray(v)) return v.length > 3 ? `<ul class="args">${v.map(x => `<li><code>${esc(typeof x === 'object' ? JSON.stringify(x) : x)}</code></li>`).join('')}</ul>` : `<code>${esc(v.join(', '))}</code>`;
+  if (v && typeof v === 'object') return `<code>${esc(Object.entries(v).map(([a, b]) => `${a}=${b}`).join(', '))}</code>`;
+  if (v === true) return '✓';
+  return typeof v === 'number' ? esc(v) : `<code>${esc(v)}</code>`;
+}
+function relRow(e, otherId, dir){
+  const o = byId[otherId];
+  return `<li>${dir === 'out' ? '→' : '←'} <em>${esc(e.rel)}</em><br><button data-go="${esc(otherId)}">${esc(o ? o.label : otherId)}</button> <span class="hint">(${esc(o ? o.kind : '')})</span><small>${esc(e.evidence)}</small></li>`;
+}
+function show(id, {pan = true} = {}){
+  const n = byId[id]; if (!n) return;
+  const node = cy.getElementById(id);
+  focusSet(node.closedNeighborhood().nodes(), node.connectedEdges());
+  node.select(); node.addClass('hot');
+  const outE = D.edges.filter(e => e.from === id), inE = D.edges.filter(e => e.to === id);
+  const facts = Object.entries(n.facts).filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length));
+  const finds = D.findings.filter(x => x.nodes.includes(id));
+  panel.innerHTML = `
+    <span class="kind${findNodes.has(id) ? ' warn' : ''}">${esc(n.kind)} · ${esc(n.group)}</span>
+    <h2>${esc(n.label)}</h2>
+    ${facts.length ? `<h3>${tx('facts')}</h3><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${factValue(v)}</dd>`).join('')}</dl>` : ''}
+    ${n.note ? `<h3>${tx('note')}</h3><div class="ai"><small>${tx('ai')}</small>${esc(n.note)}</div>` : ''}
+    ${finds.length ? `<h3>${tx('related')}</h3>${finds.map(x => `<p><b style="color:var(--red)">${esc(x.title)}</b> ${esc(x.text)}</p>`).join('')}` : ''}
+    <h3>${tx('out')} (${outE.length})</h3>
+    ${outE.length ? `<ul class="rel">${outE.map(e => relRow(e, e.to, 'out')).join('')}</ul>` : `<p class="hint">${tx('noOut')}</p>`}
+    <h3>${tx('inn')} (${inE.length})</h3>
+    ${inE.length ? `<ul class="rel">${inE.map(e => relRow(e, e.from, 'in')).join('')}</ul>` : `<p class="hint">${tx('noIn')}</p>`}`;
+  if (pan) fitTo(node.closedNeighborhood());
+  document.querySelectorAll('#finds button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+}
+function showFinding(i){
+  const f = D.findings[i];
+  const ns = cy.collection(f.nodes.map(id => cy.getElementById(id)).filter(x => x.length));
+  focusSet(ns, ns.edgesWith(ns)); ns.addClass('match'); fitTo(ns, 70);
+  panel.innerHTML = `<span class="kind warn">${tx('finding')}</span><h2>${esc(f.title)}</h2><p>${esc(f.text)}</p>
+    <h3>${tx('parts')}</h3><ul class="rel">${f.nodes.map(id => `<li><button data-go="${esc(id)}">${esc(byId[id] ? byId[id].label : id)}</button> <span class="hint">(${esc(byId[id] ? byId[id].kind : '')})</span></li>`).join('')}</ul>`;
+  document.querySelectorAll('#finds button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+}
+panel.addEventListener('click', ev => { const b = ev.target.closest('[data-go]'); if (b) show(b.dataset.go); });
+cy.on('tap', 'node', ev => show(ev.target.id()));
+cy.on('tap', 'edge', ev => { clearMarks(); ev.target.addClass('hot show-label'); });
+cy.on('tap', ev => { if (ev.target === cy) { clearMarks(); panel.innerHTML = `<p class="hint">${tx('idle')}</p>`; } });
+
+const finds = document.getElementById('finds');
+finds.innerHTML = D.findings.map((f, i) => `<button data-f="${i}" aria-pressed="false"><b>${i + 1}</b>${esc(f.title)}</button>`).join('');
+if (!D.findings.length) finds.hidden = true;
+finds.addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (b) showFinding(+b.dataset.f); });
+
+const hidden = new Set();
+const grp = document.getElementById('grp');
+grp.innerHTML = GROUPS.map(g => `<button data-g="${esc(g)}" aria-pressed="true">${esc(g)}</button>`).join('');
+grp.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-g]'); if (!b) return;
+  const g = b.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g);
+  b.setAttribute('aria-pressed', String(!hidden.has(g)));
+  cy.batch(() => cy.nodes().forEach(n => n.style('display', hidden.has(n.data('group')) ? 'none' : 'element')));
+});
+document.getElementById('fit').addEventListener('click', () => { clearMarks(); cy.animate({fit:{padding:30}, duration:300}); });
+q.addEventListener('input', () => {
+  const s = q.value.trim().toLowerCase();
+  cy.nodes().removeClass('match');
+  if (s) cy.nodes().filter(n => n.id().toLowerCase().includes(s) || (byId[n.id()].note || '').toLowerCase().includes(s)).addClass('match');
+});
+q.addEventListener('keydown', ev => { if (ev.key !== 'Enter') return; const s = q.value.trim().toLowerCase(); const ms = cy.nodes('.match').toArray(); const m = ms.find(x => x.id().toLowerCase().includes(s)) || ms[0]; if (m) show(m.id()); });
+
+cy.ready(() => {
+  const first = D.start;
+  show(first, {pan:false}); cy.maxZoom(1.15); cy.fit(cy.getElementById(first).closedNeighborhood(), 40); cy.maxZoom(2.5);
+});
+}
+</script>
+</body>
+</html>

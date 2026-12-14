@@ -12,7 +12,7 @@ All stage paths below are relative to `.claude/skills/aidlc-rules/rule-details/`
 | # | Phase | Stage | Runs | Stage file | Stops for user | Writes |
 |---|---|---|---|---|---|---|
 | 1 | Inception | Workspace Detection | always | `inception/workspace-detection.md` | — | `aidlc-state.md`, `audit.md` |
-| 2 | Inception | Reverse Engineering | brownfield without prior artifacts | `inception/reverse-engineering.md` | **Gate 1** | `inception/reverse-engineering/` incl. `module-graph.dot` |
+| 2 | Inception | Reverse Engineering | brownfield without prior artifacts | `inception/reverse-engineering.md` | **Gate 1** | `inception/reverse-engineering/` incl. `code-map.html` |
 | 3 | Inception | Requirements Analysis (incl. 5-Why root) | always | `inception/requirements-analysis.md` | questions → **Gate 2** | `requirements.md` |
 | 4 | Inception | User Stories | criteria in its file | `inception/user-stories.md` | — | `user-stories/` |
 | 5 | Inception | Workflow Planning (incl. verification tier) | always | `inception/workflow-planning.md` | **Gate 3** | `execution-plan.md` |
@@ -21,7 +21,7 @@ All stage paths below are relative to `.claude/skills/aidlc-rules/rule-details/`
 | 8 | Construction | Environment Setup | always (SKIPPED only if chosen at Gate 3) | `construction/environment-setup.md` | — | `construction/environment/` |
 | 9 | Construction | Unit Design, per unit | criteria in its file | `construction/unit-design.md` | — | `{unit}/design.md` |
 | 10 | Construction | Code Generation, per unit | always | `construction/code-generation.md` | — | code, `{unit}/code-summary.md` |
-| 11 | Construction | Build and Test + LLM-as-Judge | always | `construction/build-and-test.md` | **Gate 4** | `build-and-test-summary.md` |
+| 11 | Construction | Build and Test + LLM-as-Judge | always | `construction/build-and-test.md` | **Gate 4** | `build-and-test-summary.md`, refreshed `code-map.html` |
 | 12 | Operations | Operations | when deploying or operating | `operations/operations.md` | deploy-decision questions | `operations-summary.md` |
 
 Stages 9–10 repeat for each unit (one unit fully done before the next). Conditional
@@ -75,11 +75,11 @@ build/test instruction files.
 <workspace-root>/            application code (never inside aidlc-docs/)
 aidlc-docs/                  documentation only
   aidlc-state.md  audit.md
-  inception/   requirements/  plans/  reverse-engineering/  user-stories/  application-design/
+  inception/   requirements/  plans/  reverse-engineering/ (code-map.html)  user-stories/  application-design/
   construction/
     environment/             checks.json  environment.lock.json  check-results.json
                              environment-summary.md  rule-log.md
     {unit}/                  design.md (if complex)  code-summary.md
-    build-and-test/          build-and-test-summary.md
+    build-and-test/          build-and-test-summary.md  code-map.html
   operations/                operations-summary.md
 ```

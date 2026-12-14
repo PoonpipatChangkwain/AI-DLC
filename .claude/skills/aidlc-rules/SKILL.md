@@ -42,6 +42,8 @@ this workflow instead of coding ad hoc.
 - `rule-details/` stage steps · `templates/` artifact templates (state, audit, questions,
   execution plan, dependency map, verification) · `examples/` worked examples
 - `scripts/aidlc-check.js` — run the project's checks, canaries, and the guardrail lock
+- `scripts/code-map/` — extract a repo's real dependency graph and build the clickable
+  `code-map.html` a newcomer opens first (Reverse Engineering, refreshed after Build and Test)
 - `scripts/validate-skill.js` — lint this skill: every referenced file exists and no
   rule, template, example, or script is orphaned
 - Worked question file: [examples/sample-questions.md](examples/sample-questions.md);

@@ -41,7 +41,7 @@ Rules that apply to every module:
 | I1 | A payment is matched to at most one order | TLA+ model + DB UNIQUE + integration test |
 
 ## 6. Current state (brownfield only)
-- Graph of the current code: `aidlc-docs/inception/reverse-engineering/module-graph.dot`
+- Current code map: `aidlc-docs/inception/reverse-engineering/code-map.html` (facts in `code-map.*.json`)
 - Edges that break this map today (from running the contracts against current code):
 
 | Edge | Decision | Note |

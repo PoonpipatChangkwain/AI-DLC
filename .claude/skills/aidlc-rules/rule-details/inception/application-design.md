@@ -120,8 +120,8 @@ architecture contracts at Environment Setup, so it must be explicit and confirme
 1. Draft `aidlc-docs/inception/application-design/dependency-map.md` from
    `templates/dependency-map.md`: layers, modules with their public interface,
    may / must-not depend on, forbidden libraries, invariants. Brownfield: start from the
-   current graph (reverse engineering `module-graph.dot`) and list every current edge that
-   breaks the draft.
+   current code map (`reverse-engineering/code-map.html` and its graph JSON) and list every
+   current edge that breaks the draft, with its `file:line` evidence.
 2. Create `aidlc-docs/inception/application-design/dependency-map-questions.md` (question
    file format) asking the user to decide, at minimum:
    - granularity: layers only, or layers + features

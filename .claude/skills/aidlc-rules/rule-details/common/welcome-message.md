@@ -102,7 +102,7 @@ AI-DLC is a structured yet flexible software development process that adapts to 
 
 ## What Happens Next:
 
-1. **I'll analyze your workspace** to understand if this is a new or existing project
+1. **I'll analyze your workspace** to understand if this is a new or existing project; for existing code I'll build a clickable code map you can explore
 2. **I'll gather requirements** and ask clarifying questions if needed
 3. **I'll create an execution plan** showing which stages I propose to run and why
 4. **You'll review and approve** the plan (or request changes)

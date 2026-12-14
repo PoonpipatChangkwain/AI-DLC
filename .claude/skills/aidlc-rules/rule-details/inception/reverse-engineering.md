@@ -209,29 +209,42 @@ Create `aidlc-docs/inception/reverse-engineering/technology-stack.md`:
 - [Tool] - [Version] - [Purpose]
 ```
 
-## Step 8: Generate Dependencies Documentation
+## Step 8: Build the Code Map (clickable, for the user and the next developer)
 
-Draw the **real** module graph from the code with a tool, not from reading:
-- Python: `import-linter drawgraph <pkg> --show-import-totals --show-cycle-breakers`
-  (import-linter ≥ 2.x; run with the source root on `PYTHONPATH`), or
-  `import-linter explore <pkg>` for an interactive view in the browser.
-- TypeScript/JavaScript: `npx depcruise src --output-type dot` (and `--output-type err`
-  for cycles).
-Save it as `aidlc-docs/inception/reverse-engineering/module-graph.dot` (render to SVG with
-Graphviz if available) and list the cycles and the cycle-breaking imports the tool reports.
-This graph is the starting point for the user's dependency map.
+The code map is the first thing a newcomer opens. It is built in three layers that never mix:
+**facts** from tools, **notes** written by you, and a page that shows both, labelled.
+Scripts: `scripts/code-map/` (run from the workspace root; `S` = that folder below).
 
-Create `aidlc-docs/inception/reverse-engineering/dependencies.md`:
+1. **Extract facts with tools** — run every extractor that applies; each writes graph JSON
+   with `file:line` evidence on every edge, to `aidlc-docs/inception/reverse-engineering/`:
+   - Python: `python S/extract_python.py --src src --package <pkg> --depth 2 --out code-map.python.json`
+     (needs grimp, installed with import-linter; depth 1 = layers, 2 = one level inside)
+   - TypeScript/JavaScript: `node S/extract_ts.js --src src --depth 2 --out code-map.ts.json`
+     (uses the project's dependency-cruiser; fails loudly if it cruises 0 files)
+   - Config and infrastructure (Kubernetes, docker-compose, Dockerfiles, scripts that call
+     them): `python S/extract_config.py --out code-map.config.json` (needs PyYAML)
+   If none applies to the stack, write the graph JSON with another tool that reports real
+   references, in the same shape — never from reading alone.
+2. **Write notes** in `code-map.notes.json` from `templates/code-map.notes.json`: for every
+   part a newcomer would ask about, two or three plain sentences — what it is, why it
+   exists, what breaks if it changes. Add **findings** the tools revealed: docs that
+   disagree with the code, parts nothing calls, cycles, two sources of truth, scripts that
+   change live systems. Use ids exactly as in the graph JSON. Write in the user's language
+   (`"lang": "th"` or `"en"`).
+3. **Build the page**: `node S/code-map.js --graph code-map.python.json [--graph ...] --notes code-map.notes.json --out code-map.html`.
+   It bundles its libraries (`vendor/`, see `scripts/code-map/vendor/LICENSES.md`), so the
+   file opens offline. It fails if a note names an id that is not in the graph.
+4. **Check it**: open it once; the starting part must be readable and clicking a part must
+   show its facts, notes and links. The graph JSON files are the evidence for
+   `dependencies.md` and for the user's dependency map — cite them, don't redraw them.
+
+Create `aidlc-docs/inception/reverse-engineering/dependencies.md` with the **external**
+dependencies only (internal ones live in the code map):
 
 ```markdown
 # Dependencies
 
-## Internal Dependencies
-[Mermaid diagram showing package dependencies]
-
-### [Package A] depends on [Package B]
-- **Type**: [Compile/Runtime/Test]
-- **Reason**: [Why dependency exists]
+Internal: see code-map.html (facts in code-map.*.json).
 
 ## External Dependencies
 ### [Dependency Name]
@@ -305,7 +318,8 @@ Update `aidlc-docs/aidlc-state.md`:
 [AI-generated summary of key findings from analysis in the form of bullet points]
 
 > **📋 <u>**REVIEW REQUIRED:**</u>**  
-> Please examine the reverse engineering artifacts at: `aidlc-docs/inception/reverse-engineering/`
+> Start with `aidlc-docs/inception/reverse-engineering/code-map.html` (click any part), then
+> the other files in `aidlc-docs/inception/reverse-engineering/`
 
 > **🚀 <u>**WHAT'S NEXT?**</u>**
 >

@@ -33,7 +33,7 @@ const TEXT = /\.(md|js|cjs|json|ya?ml|toml|ini|py|tla|cfg)$/;
 function walk(dir, acc = []) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, e.name);
-        if (e.isDirectory()) walk(full, acc);
+        if (e.isDirectory()) { if (e.name !== 'vendor') walk(full, acc); } // vendored libraries are not skill input
         else acc.push(full);
     }
     return acc;

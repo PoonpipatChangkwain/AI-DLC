@@ -1,0 +1,16 @@
+{
+  "title": "[project] · code map",
+  "lang": "en",
+  "start": "[id of the most important part, e.g. Deployment/api or pkg.domain.orders]",
+  "groups": {},
+  "notes": {
+    "[id exactly as in the graph JSON]": "What this part is, why it exists, and what breaks if you change it — two or three plain sentences for a developer who has never seen the repo."
+  },
+  "findings": [
+    {
+      "title": "[short headline]",
+      "text": "[what the tools show that a newcomer would not expect: drift between docs and code, a part nobody calls, a cycle, two sources of truth, a risky script]",
+      "nodes": ["[id]", "[id]"]
+    }
+  ]
+}

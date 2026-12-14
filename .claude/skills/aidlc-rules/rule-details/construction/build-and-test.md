@@ -110,6 +110,12 @@ Judge: llm-as-judge-for-aidlc (independent Opus subagent) - final total: [N]/100
 
 ---
 
+## Step 3b: Refresh the code map
+Re-run the extractors and `code-map.js` (see `inception/reverse-engineering.md` Step 8) on the
+final code, writing to `aidlc-docs/construction/build-and-test/` (greenfield: this is the
+first map). Update `code-map.notes.json` for parts that were added, renamed, or removed —
+the build fails on notes for ids that no longer exist. The next developer starts here.
+
 ## Step 4: Update state & audit
 Mark Build and Test `COMPLETE` in `aidlc-state.md` only if the final verdict passed
 (total >= 75). If it escalated, mark it `ESCALATED` instead. Log in `audit.md`.
