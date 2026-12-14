@@ -4,13 +4,13 @@
 
 ## Core Principle
 
-**"Depth" is the level of detail and rigor inside the documents a stage writes. Which documents are written is set by the DOCUMENTATION POLICY in core-workflow.md (minimal-by-default).**
+**"Depth" is the level of detail and rigor inside the documents a stage writes. Which documents are written is set by the "Documents" section of core-workflow.md (minimal-by-default).**
 
 ## Stage Selection vs Detail Level
 
 ### Stage Selection (Binary)
 - **Workflow Planning** decides: EXECUTE or SKIP for each stage
-- **If EXECUTE**: Stage runs and writes the documents the DOCUMENTATION POLICY requires
+- **If EXECUTE**: Stage runs and writes the documents the "Documents" section of core-workflow.md requires
 - **If SKIP**: Stage doesn't run at all
 
 ### Detail Level (Adaptive)
@@ -52,5 +52,5 @@ The model considers these factors when determining appropriate detail:
 - Don't artificially inflate simple problems with unnecessary detail
 - Don't shortchange complex problems by omitting critical detail
 - Let problem characteristics drive detail level naturally
-- Which documents a stage writes follows the DOCUMENTATION POLICY in core-workflow.md
+- Which documents a stage writes follows the "Documents" section of core-workflow.md
   (minimal-by-default); depth decides how detailed those documents are

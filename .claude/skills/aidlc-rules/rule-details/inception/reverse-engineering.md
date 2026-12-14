@@ -211,6 +211,16 @@ Create `aidlc-docs/inception/reverse-engineering/technology-stack.md`:
 
 ## Step 8: Generate Dependencies Documentation
 
+Draw the **real** module graph from the code with a tool, not from reading:
+- Python: `import-linter drawgraph <pkg> --show-import-totals --show-cycle-breakers`
+  (import-linter ≥ 2.x; run with the source root on `PYTHONPATH`), or
+  `import-linter explore <pkg>` for an interactive view in the browser.
+- TypeScript/JavaScript: `npx depcruise src --output-type dot` (and `--output-type err`
+  for cycles).
+Save it as `aidlc-docs/inception/reverse-engineering/module-graph.dot` (render to SVG with
+Graphviz if available) and list the cycles and the cycle-breaking imports the tool reports.
+This graph is the starting point for the user's dependency map.
+
 Create `aidlc-docs/inception/reverse-engineering/dependencies.md`:
 
 ```markdown

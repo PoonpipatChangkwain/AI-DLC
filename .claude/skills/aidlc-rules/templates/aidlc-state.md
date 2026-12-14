@@ -35,7 +35,6 @@
 | Extension | Enabled | Opted-in At |
 |---|---|---|
 | Security Baseline | [YES / NO] | [stage] |
-| Property-based Testing | [YES / NO] | [stage] |
 
 ## Verification
 - **Tier**: [T0–T3]

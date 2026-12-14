@@ -20,7 +20,7 @@ Based on [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (
 │  ├─ rule-details/           #   per-stage rules, loaded on demand
 │  ├─ templates/              #   artifact templates (state, audit, questions, plan)
 │  ├─ examples/               #   worked examples
-│  ├─ scripts/                #   validate-skill.ps1, init-project.ps1
+│  ├─ scripts/                #   aidlc-check.js, validate-skill.js
 │  └─ VERSION                 #   0.2.0
 ├─ agents/
 │  └─ llm-as-judge-for-aidlc.md   # independent Opus judge for Build & Test
@@ -67,21 +67,24 @@ exactly **4 human approval gates**. All workflow artifacts are written under an
 
 The skill does not rely on prompts alone. At **Environment Setup** it turns the
 approved design into checks a tool can run — types, import/architecture contracts,
-lint rules whose messages tell the agent the fix, architecture tests, property tests,
+lint rules whose messages tell the agent the fix, architecture tests, regression tests,
 and TLA+ models for risky concurrency — proves each rule with a **canary** (a planted
 violation that must fail), and **locks** the guardrail files. `scripts/aidlc-check.js`
 runs everything and records evidence; the `check-verification.js` Stop hook refuses
 Gate 4 if checks fail, evidence is stale or hand-written, or a guardrail changed.
 
 Tested templates for Python (Ruff, mypy, import-linter, AST architecture tests,
-Hypothesis, Bandit), TypeScript (tsc strict, dependency-cruiser, Vitest, fast-check)
+Bandit), TypeScript (tsc strict, dependency-cruiser, Vitest)
 and TLA+ live under `.claude/skills/aidlc-rules/templates/verification/`.
 
 ## Validate the skill
 
-```powershell
-powershell -File .claude/skills/aidlc-rules/scripts/validate-skill.ps1
+```bash
+node .claude/skills/aidlc-rules/scripts/validate-skill.js
 ```
+
+Fails on a broken file reference or an orphaned rule/template/script, so dead or
+dangling instructions never reach the agent. CI runs it on every push.
 
 ## License
 

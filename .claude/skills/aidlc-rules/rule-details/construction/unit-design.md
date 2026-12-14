@@ -5,7 +5,7 @@ Infrastructure Design stages. Writes **at most one file**:
 `aidlc-docs/construction/{unit-name}/design.md`.
 
 ## Gate policy
-This stage is **NOT a human gate** (see core-workflow GATE POLICY). Do not present an
+This stage is **NOT a human gate** (see the "Gates" section of core-workflow.md). Do not present an
 approval menu and do not block. Ask a blocking question only if you genuinely cannot
 design without it. Otherwise produce the file and auto-proceed to Code Generation.
 

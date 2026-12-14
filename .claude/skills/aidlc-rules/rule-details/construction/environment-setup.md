@@ -25,7 +25,7 @@ Use `~/.claude/skills/...` if the skill is installed at user level.
 |---|---|---|---|---|
 | 1 | Codebase shape: layers, ports, illegal states unrepresentable | package layout, `Protocol`, Pydantic `extra="forbid"`, `Decimal`, `Enum` | folders, interfaces, branded types, discriminated unions | yes |
 | 2 | Static analysis + architecture contracts | Ruff, mypy `--strict`, import-linter, AST architecture tests, Bandit | tsc `--strict`, ESLint, dependency-cruiser | yes (T1+) |
-| 3 | Tests that catch logic bugs | pytest, Hypothesis, regression datasets, mutmut | Vitest, fast-check, Stryker | yes (T1+) |
+| 3 | Tests that catch logic bugs | pytest, regression datasets, mutmut | Vitest, Stryker | yes (T1+) |
 | 4 | Formal methods | TLA+/TLC, Lean | TLA+/TLC, Lean | only when triggered (T3) |
 | 5 | Runtime checks | FastAPI TestClient, Testcontainers, Playwright | Playwright, CDP | T2+ when there is a runtime |
 | 6 | Feedback loop | `aidlc-check`, CI workflow, Stop hook | same | yes |
@@ -43,7 +43,7 @@ crate boundaries) and say so in the summary.
 |---|---|---|
 | **T0** | throwaway script, static page, spike | format + lint (+ smoke run if there is one) |
 | **T1** | normal app or library | T0 + strict types + architecture contracts + canaries + unit/integration tests |
-| **T2** | user data, external input, public API, money, security | T1 + property tests on core rules + contract/schema tests + security lint + runtime smoke (real HTTP / browser) + regression dataset |
+| **T2** | user data, external input, public API, money, security | T1 + regression dataset for core rules + contract/schema tests + security lint + runtime smoke (real HTTP / browser) + regression dataset |
 | **T3** | concurrency, distributed state, multi-step state machines, financial invariants | T2 + TLA+ model of each risky state machine **with a negative control** + each invariant mapped to an enforcing mechanism (DB constraint, lock, idempotency key) and an integration test |
 
 Mutation testing and Lean are opt-in at any tier when the user asks or a core
@@ -54,17 +54,24 @@ risk demands and say which risk drove it.
 
 ## Step 1: Derive the rules from the approved design
 
-Read `requirements.md` (constraints, NFRs, 5-Why root), the execution plan (tier),
-`application-design` artifacts (components, `component-dependency.md`) and any
-`design.md`. Write a **rules table** in `environment-summary.md`:
+Read the user-confirmed `dependency-map.md` (the source of truth for boundaries),
+`requirements.md` (constraints, NFRs, 5-Why root), the execution plan (tier) and any
+`design.md`. If Application Design was skipped and the tier is T1+, draft the map now
+from `templates/dependency-map.md` and get it confirmed through
+`dependency-map-questions.md` before continuing (same questions as Application Design
+step 10b). Write a **rules table** in `environment-summary.md`:
 
 | Rule (from design) | Source | Enforced by | Check id | Canary |
 |---|---|---|---|---|
-| Domain does not depend on infrastructure | component-dependency.md | import-linter `layers` | architecture | domain imports infra |
+| Domain does not depend on infrastructure | dependency-map.md §2 | import-linter `layers` | architecture | domain imports infra |
+| Modules are used only through their public interface | dependency-map.md §3 | AST architecture test | architecture-tests | import of a module's internals |
 | Money is Decimal, never float | requirements NFR-3 | AST test | architecture-tests | float used for money |
 | A payment matches at most one order | requirements FR-7 | TLA+ + UNIQUE(payment_id) + integration test | tla-matching, tests | race model (expect_fail) |
 
-Every boundary in the design becomes a row. If a rule cannot be enforced by a tool,
+Every row of the dependency map becomes a rule. Brownfield edges the user chose to
+**freeze** are written as named exceptions in the contract (import-linter
+`ignore_imports`, dependency-cruiser `pathNot`), one per edge, each with a note — the
+contract still fails on any *new* violation, and every removed exception is progress. If a rule cannot be enforced by a tool,
 write "prose only" in *Enforced by* and keep it — that row is a known gap, listed in
 the summary, and the judge checks it by reading.
 
@@ -130,8 +137,8 @@ paths with CODEOWNERS and make the CI job a required status check.
 
 Write `environment-summary.md` (tier, rules table, checks, canaries all CAUGHT,
 known gaps). Mark **Environment Setup** COMPLETE in `aidlc-state.md`, log in `audit.md`,
-one-line note, continue to the per-unit loop. **No approval wait** — the tier and the
-rules were approved at Gate 3.
+one-line note, continue to the per-unit loop. **No approval wait** — the tier was
+approved at Gate 3 and the dependency map was confirmed by the user.
 
 ---
 

@@ -1,7 +1,7 @@
 # Code Generation (per-unit, ALWAYS — NO human gate)
 
-Generates code + tests for one unit. **This is not a gate** (see core-workflow GATE
-POLICY): plan internally, generate, self-check, then auto-proceed. Do not present an
+Generates code + tests for one unit. **This is not a gate** (see the "Gates" section of
+core-workflow.md): plan internally, generate, self-check, then auto-proceed. Do not present an
 approval menu and do not block.
 
 **Brownfield**: "generate" means modify existing files in-place — never create

@@ -164,6 +164,12 @@
       "check": "lint",
       "file": "src/reconcile/infrastructure/_aidlc_canary_pickle.py",
       "content": "import pickle\n"
+    },
+    {
+      "name": "feature internals imported",
+      "check": "architecture-tests",
+      "file": "src/reconcile/features/matching/_aidlc_canary.py",
+      "content": "from reconcile.features.billing._calc import invoice_total\n"
     }
   ],
   "guarded_paths": [

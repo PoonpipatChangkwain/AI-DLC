@@ -14,7 +14,7 @@ corrects the same thing twice).
 
 1. **Stop the bleeding** — add the cheapest deterministic check that catches it:
    type/value object > import contract > lint rule (with a fix-it message) >
-   AST architecture test > property/regression test > runtime assertion.
+   AST architecture test > regression test > runtime assertion.
    Prose (a line in a rule file) only if none of these can express it.
 2. **Add a canary** for the new rule in `checks.json` and run `aidlc-check --canary`.
    It must be CAUGHT.

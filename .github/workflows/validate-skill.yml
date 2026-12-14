@@ -1,0 +1,13 @@
+name: validate-skill
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: node .claude/skills/aidlc-rules/scripts/validate-skill.js
+      - run: node --check .claude/skills/aidlc-rules/scripts/aidlc-check.js
+      - run: node --check .claude/hooks/check-judge-verdict.js
+      - run: node --check .claude/hooks/check-verification.js

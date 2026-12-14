@@ -40,9 +40,8 @@ Application Design focuses on:
   - [ ] Generate components.md with component definitions and high-level responsibilities
   - [ ] Generate component-methods.md with method signatures (business rules detailed later in Unit Design)
   - [ ] Generate services.md with service definitions and orchestration patterns
-  - [ ] Generate component-dependency.md with dependency relationships and communication patterns,
-        including an explicit **allowed / forbidden dependency** list (each line becomes an
-        enforced architecture contract at Environment Setup)
+  - [ ] Generate component-dependency.md with dependency relationships and communication patterns
+  - [ ] Draft dependency-map.md and have the USER confirm it (step 10b)
   - [ ] Validate design completeness and consistency
 
 ### 4. Generate Context-Appropriate Questions
@@ -114,6 +113,26 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
   - Data flow diagrams
 - Create `aidlc-docs/inception/application-design/application-design.md` that consolidates the multiple design docs created above in a single doc.
 
+### 10b. Dependency map — the user defines it (MANDATORY when the verification tier is T1+)
+The dependency map is the user's decision, not the agent's. It becomes the
+architecture contracts at Environment Setup, so it must be explicit and confirmed.
+
+1. Draft `aidlc-docs/inception/application-design/dependency-map.md` from
+   `templates/dependency-map.md`: layers, modules with their public interface,
+   may / must-not depend on, forbidden libraries, invariants. Brownfield: start from the
+   current graph (reverse engineering `module-graph.dot`) and list every current edge that
+   breaks the draft.
+2. Create `aidlc-docs/inception/application-design/dependency-map-questions.md` (question
+   file format) asking the user to decide, at minimum:
+   - granularity: layers only, or layers + features
+   - for each module: is the boundary and public interface right? (A confirm / B change / Other)
+   - for each proposed dependency edge: allow / forbid
+   - brownfield: for each breaking edge: fix now / freeze and fix later
+   - invariants: confirm, add, or drop
+3. **Hard stop until answered** (question resolution, not an approval menu). Apply the
+   answers to `dependency-map.md`, log them verbatim in `audit.md`. Ambiguous answers get
+   follow-up questions (see `common/overconfidence-prevention.md`).
+
 ### 11. Finish
 - Mark Application Design complete in `aidlc-docs/aidlc-state.md`; log any user input in `audit.md`
-- Present a ≤3-line note (components, the allowed/forbidden dependency list, file paths) and continue
+- Present a ≤3-line note (components, the confirmed dependency map, file paths) and continue

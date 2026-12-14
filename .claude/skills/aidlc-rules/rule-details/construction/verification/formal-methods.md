@@ -15,7 +15,7 @@ Use **TLA+** when any of these is true:
 
 Use **Lean** only when the user asks, or a small pure algorithm is critical and its
 property is mathematical (e.g. allocation never exceeds total). It costs far more than
-TLA+ or Hypothesis; prefer Hypothesis for pure functions first.
+TLA+ or tests; for pure functions, start with regression tests from the spec.
 
 ## TLA+ workflow
 
@@ -72,8 +72,8 @@ java -XX:+UseParallelGC -cp tools/tla2tools.jar tlc2.TLC -noGenerateSpecTE \
 
 1. State the property precisely in the summary (sets, functions, the theorem).
 2. Formalize the *specification* (not the Python) in Lean 4 under `proofs/`; prove it.
-3. Use the Lean definition as a reference model: generate cases, and in a Hypothesis
-   test compare the Python result to the reference.
+3. Use the Lean definition as a reference model: derive cases from it and, in a
+   regression test, compare the implementation's result to the reference.
 4. Be explicit in the summary: this proves the specification and tests the
    implementation against it; it does not prove the implementation (that needs a
    refinement proof).

@@ -31,6 +31,11 @@ Pin a supported TypeScript (the sample uses `typescript@~5.9`), run
 `npx depcruise --info` and confirm `typescript` and `.ts` are ticked. The architecture
 canary is what exposes this; never lock without it.
 
+From the dependency map: §2 layers and §3 "must not depend on" → `forbidden` rules;
+"public interface" → the `feature-public-api-only` rule (`src/features/<name>/api.ts`,
+tested with its canary); §6 frozen edges → a `pathNot` entry per edge with a comment.
+See the graph: `npx depcruise src --output-type dot`.
+
 Each `forbidden` rule's `comment` is the fix instruction the agent will read.
 Use `--no-install` with `npx` in `checks.json` so a missing tool fails instead of
 downloading something at check time.
@@ -38,8 +43,6 @@ downloading something at check time.
 ## 3. Tests
 - Vitest/Jest for units; integration through the composition root against real
   dependencies (Testcontainers for Node) — avoid mock-everything tests.
-- fast-check for properties (same catalogue as Python: conservation, uniqueness,
-  idempotency, round-trip, determinism).
 - Regression fixtures with expected values from the spec, never from the code.
 - Stryker for mutation testing (opt-in, non-gate, time-boxed).
 
@@ -52,6 +55,6 @@ downloading something at check time.
 ## 5. Install
 
 ```bash
-npm i -D typescript@~5.9 dependency-cruiser vitest fast-check   # + eslint/prettier or biome
+npm i -D typescript@~5.9 dependency-cruiser vitest   # + eslint/prettier or biome
 ```
 Commit the lockfile so CI resolves the same versions.

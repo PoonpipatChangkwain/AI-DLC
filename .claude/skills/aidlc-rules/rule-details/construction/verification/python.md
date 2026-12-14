@@ -18,7 +18,7 @@ src/<pkg>/
   infrastructure/    # adapters: DB, HTTP clients, file parsers. Implements ports.
   presentation/      # FastAPI routers, CLI, schemas
   main.py            # composition root: the only place adapters are wired to use cases
-tests/{unit,integration,property,contract,regression,architecture}/
+tests/{unit,integration,contract,regression,architecture}/
 ```
 
 Dependency direction: `presentation | infrastructure -> application -> domain`.
@@ -57,6 +57,17 @@ Make illegal states unrepresentable instead of validating late:
 "Could not find package" unless the package is importable. The template check sets
 `"env": {"PYTHONPATH": "src"}` and runs it through `{python}` so the project venv is used.
 
+### From the dependency map to contracts
+- §2 layers → one `layers` contract.
+- §3 "must not depend on" → `forbidden` contracts; "public interface" → the AST test
+  `test_features_used_only_through_public_interface` (`features/<name>/api.py`), with the
+  "feature internals imported" canary from `checks.t3-example.json`.
+- §6 frozen edges → `ignore_imports = a.b -> c.d` lines in that contract, one per edge,
+  with a comment. Tested: the frozen edge passes, and any *new* violation still fails.
+  Adding an `ignore_imports` line is a weakening (needs the user's approval).
+- See the graph: `import-linter drawgraph <pkg> --show-cycle-breakers` (DOT) or
+  `import-linter explore <pkg>` (browser).
+
 ### Banned APIs: put the fix in the message
 `[tool.ruff.lint.flake8-tidy-imports.banned-api]` turns a recurring agent mistake into a
 lint error whose message says what to do instead (`pickle` → JSON + Pydantic,
@@ -78,28 +89,14 @@ instruction to the agent. Add new ones through the correct-loop
   100 % coverage does not mean the rules are right.
 - **Integration**: real adapters against real dependencies (Testcontainers for
   PostgreSQL/Redis) — mocks hide wiring bugs. Run through the composition root.
-- **Property-based (Hypothesis)** for every core rule at T2+. Useful properties:
-
-  | Property | Example assertion |
-  |---|---|
-  | Conservation | matched + unmatched amounts == input total |
-  | Uniqueness | each payment id appears in at most one pair |
-  | Validity | every pair has equal amounts and ids from the input |
-  | Idempotency | importing the same file twice adds no rows |
-  | Determinism | same input → same output (order-independent where specified) |
-  | Round-trip | `parse(serialize(x)) == x` |
-
-  Set `derandomize = true` in CI so failures reproduce. Generate money with
-  `st.decimals(places=2, allow_nan=False, allow_infinity=False)`.
-- **Robustness / fuzz**: for parsers of external input, `@given(st.text())` /
-  `st.binary()` and assert only *expected* error types are raised — never `except Exception: pass`.
-  Atheris (coverage-guided) is optional for high-risk parsers; run it as a time-boxed
-  non-gate check.
+- **Robustness**: parsers of external input get malformed fixtures (empty file, missing
+  column, wrong encoding, bad dates, huge input) and must raise only *expected* error
+  types — never `except Exception: pass`.
 - **Regression dataset**: `tests/regression/*.json` cases from real incidents or the
   business spec. **Expected results come from the spec or a human, never from the code
   under test.** Changing an expected result is a guardrail weakening.
 - **Contract tests**: per external source, an adapter test that maps a recorded
-  payload to the canonical model; Schemathesis against the FastAPI OpenAPI schema at T2+.
+  payload to the canonical model; at T2+, a test that checks the running API against its OpenAPI schema.
 - **Mutation testing** (opt-in): `mutmut` on the core domain package to find tests that
   pass whatever the code does. Run as a non-gate, time-boxed check; record the score
   and surviving mutants in the summary. (Not part of the tested template — configure
@@ -124,13 +121,13 @@ integration test that races two workers.
 `templates/verification/python/checks.json` is the T1/T2 base. `checks.t3-example.json`
 adds TLA+ (a positive model and a negative control with `expect_fail`). Canaries in the
 template: domain imports infrastructure, float used for money, I/O inside domain,
-`pickle` import. Replace the package name `reconcile` everywhere.
+`pickle` import; the T3 example adds "feature internals imported". Replace the package name `reconcile` everywhere.
 
 ## 7. Install
 
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install ruff mypy import-linter bandit pytest hypothesis   # + pytest-cov testcontainers as needed
+pip install ruff mypy import-linter bandit pytest   # + pytest-cov testcontainers as needed
 ```
 
 Prefer adding them to `[project.optional-dependencies].dev` (template) so CI installs

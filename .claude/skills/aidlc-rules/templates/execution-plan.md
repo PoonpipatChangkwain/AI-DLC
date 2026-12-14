@@ -57,4 +57,3 @@
 | Extension | Enabled | Note |
 |---|---|---|
 | Security Baseline | [YES / NO] | [why] |
-| Property-based Testing | [YES / NO] | [why] |

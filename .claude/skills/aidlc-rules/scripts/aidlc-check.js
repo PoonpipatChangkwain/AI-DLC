@@ -35,7 +35,7 @@ const TAIL = 4000;
 // Never part of the source fingerprint: tool caches, deps, VCS, docs, agent config.
 const DEFAULT_EXCLUDES = [
     '.git', 'aidlc-docs', '.claude', 'node_modules', '.venv', 'venv', 'env',
-    '__pycache__', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.hypothesis',
+    '__pycache__', '.mypy_cache', '.pytest_cache', '.ruff_cache',
     '.tox', '.nox', 'dist', 'build', 'coverage', 'htmlcov', '.coverage', '.next',
     '.turbo', 'states', 'mutants', '.stryker-tmp', '.import_linter_cache', '.DS_Store',
 ];

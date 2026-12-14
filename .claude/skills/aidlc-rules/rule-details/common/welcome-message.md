@@ -34,6 +34,7 @@ AI-DLC is a structured yet flexible software development process that adapts to 
         | * User Stories (CONDITIONAL)          |
         | * Workflow Planning (ALWAYS)          |
         | * Application Design (CONDITIONAL)    |
+        |     you define the dependency map     |
         | * Units Generation (CONDITIONAL)      |
         +---------------------------------------+
                               |
@@ -43,6 +44,8 @@ AI-DLC is a structured yet flexible software development process that adapts to 
         |     Design, Implementation & Test     |
         |     (no human gates inside)           |
         +---------------------------------------+
+        | * Environment Setup (ALWAYS)          |
+        |     your design -> enforced checks    |
         | * Per-Unit Loop (for each unit):      |
         |   - Unit Design (COND)                |
         |       biz logic + NFR + infra in one  |
@@ -75,13 +78,13 @@ AI-DLC is a structured yet flexible software development process that adapts to 
 - **Purpose**: Determines WHAT to build and WHY
 - **Activities**: Understanding requirements, analyzing existing code (if any), planning the approach
 - **Output**: Clear requirements, execution plan, decisions on the number of units of work for parallel development
-- **Your Role**: Answer questions, review plans, approve direction
+- **Your Role**: Answer questions, approve the plan, and define the dependency map (modules, public interfaces, allowed and forbidden dependencies)
 
 **CONSTRUCTION PHASE** - *Detailed Design, Implementation & Test*
 - **Purpose**: Determines HOW to build it
-- **Activities**: Consolidated Unit Design (when needed), code generation, testing, and an LLM-as-Judge quality loop
+- **Activities**: Turning your design into enforced checks (types, import contracts, lint, architecture tests, TLA+ where risky), code generation, testing, and an LLM-as-Judge quality loop
 - **Output**: Working code, tests, a single build-and-test summary with judge scores
-- **Your Role**: No approvals needed here — the judge loop enforces quality; you approve once at Gate 4
+- **Your Role**: No approvals needed here — the checks and the judge enforce quality; you approve once at Gate 4. Any weakening of a check needs your approval
 
 **OPERATIONS PHASE** - *Deploy / Run / Observe / Recover*
 - **Purpose**: How to DEPLOY and RUN it
@@ -103,8 +106,9 @@ AI-DLC is a structured yet flexible software development process that adapts to 
 2. **I'll gather requirements** and ask clarifying questions if needed
 3. **I'll create an execution plan** showing which stages I propose to run and why
 4. **You'll review and approve** the plan (or request changes)
-5. **We'll execute the plan** — pausing only at the 4 human gates; construction runs through automatically under the LLM-as-Judge quality loop
-6. **You'll get working code** with complete documentation and tests
+5. **You'll define the dependency map**, which becomes enforced checks
+6. **We'll execute the plan** — pausing only at the 4 human gates; construction runs through automatically inside those checks and the LLM-as-Judge loop
+7. **You'll get working code** with tests and the evidence that every check passed
 
 The AI-DLC process adapts to:
 - 📋 Your intent clarity and complexity
