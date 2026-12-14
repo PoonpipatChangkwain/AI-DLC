@@ -13,7 +13,7 @@
 • **OPERATIONS PHASE**: Real deploy/run/observe/recover phase (monitoring, logging, deploy decision, rollback, verification)
 
 ## The Adaptive Workflow:
-• **Workspace Detection** (always) → **Reverse Engineering** (brownfield only) → **Requirements Analysis** (always, adaptive depth, incl. 5-Why root) → **Conditional Phases** (as needed) → **Workflow Planning** (always) → **Unit Design** (per-unit, conditional) → **Code Generation** (always, per-unit) → **Build and Test** (always, LLM-as-Judge) → **Operations** (conditional)
+• **Workspace Detection** (always) → **Reverse Engineering** (brownfield only) → **Requirements Analysis** (always, adaptive depth, incl. 5-Why root) → **Conditional Phases** (as needed) → **Workflow Planning** (always, incl. verification tier) → **Environment Setup** (always) → **Unit Design** (per-unit, conditional) → **Code Generation** (always, per-unit) → **Build and Test** (always, LLM-as-Judge) → **Operations** (conditional)
 
 ## Exactly 4 Human Gates:
 The workflow pauses for approval at EXACTLY four points; every other stage auto-proceeds.

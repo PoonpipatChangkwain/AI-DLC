@@ -153,6 +153,14 @@ Evaluate risk level:
 - No new NFR requirements
 - Simple changes with no NFR impact
 
+### 3.5 Verification Tier (ALWAYS decide)
+Pick T0–T3 from `construction/environment-setup.md` by risk, not effort:
+- T0 throwaway/static · T1 normal app · T2 user data, external input, public API,
+  money, security · T3 concurrency, multi-step state machines, financial invariants.
+List in the plan: the tier and the risks that drove it; the architecture rules to
+enforce (from Application Design / component dependencies); the TLA+ models to write
+(each T3 trigger); opt-ins (mutation testing, Lean). The user approves this at Gate 3.
+
 ## Step 4: Note Adaptive Detail
 
 **See [depth-levels.md](../common/depth-levels.md) for adaptive depth explanation**

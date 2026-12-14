@@ -1,0 +1,48 @@
+# Merge these sections into the project's pyproject.toml.
+
+[project.optional-dependencies]
+dev = [
+  "ruff", "mypy", "import-linter", "bandit",
+  "pytest", "pytest-cov", "hypothesis",
+]
+
+[tool.ruff]
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "I", "B", "UP", "SIM",
+  "C90",   # complexity: keeps agent-written functions small
+  "TID",   # banned imports / APIs (see banned-api below)
+  "PL",    # pylint rules incl. too-many-branches/arguments
+  "S",     # bandit-style security checks, fast and inline
+]
+ignore = ["S101"]           # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR2004"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+# Lint messages are instructions to the agent: say what to do instead.
+# Note: ruff cannot ban builtins such as float(); tests/architecture does that.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"pickle".msg = "Do not unpickle data. Use JSON and validate it with a Pydantic model."
+"datetime.datetime.utcnow".msg = "Use datetime.now(tz=UTC); naive datetimes cause reconciliation off-by-a-day bugs."
+
+[tool.mypy]
+strict = true
+warn_unreachable = true
+mypy_path = "src"
+packages = ["reconcile"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"
+
+[tool.hypothesis]
+# Deterministic in CI: a failure found once is reproduced every run.
+derandomize = true

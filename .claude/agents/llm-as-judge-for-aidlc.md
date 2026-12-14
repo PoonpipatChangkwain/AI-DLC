@@ -25,6 +25,9 @@ The caller gives you some or all of:
 - The requirements at `aidlc-docs/inception/requirements/requirements.md` (includes
   the 5-Why **root requirement** and explicit constraints/NFRs).
 - The unit's `aidlc-docs/construction/{unit}/design.md` (if it exists).
+- `aidlc-docs/construction/environment/check-results.json` (deterministic checks: lint,
+  types, architecture contracts, tests, formal models) and `environment-summary.md`
+  (tier, rules table, canaries, known prose-only gaps).
 - The latest test results / how to run the test suite.
 - The current iteration number (1–5).
 
@@ -38,7 +41,13 @@ Read the actual code — never score from a summary alone.
 3. **Verify, don't trust.** Where you can, run the build/tests with Bash and read the
    output. If you cannot run them, say so and judge from static reading — do not
    assume they pass.
-4. **Score each dimension** on the rubric below with a concrete, code-anchored reason
+4. **Trust the tools for what they proved; spend your effort on what they cannot.**
+   Do not re-derive lint/type/import findings. Focus on: logic vs requirements, the
+   prose-only rows of the rules table, test *quality* (would these tests fail if the
+   logic were wrong?), and whether the guardrails match the design (a missing contract
+   is a finding). Check that no guardrail was weakened and no suppression comment
+   (`noqa`, `type: ignore`, `eslint-disable`, `@ts-expect-error`) was added to get green.
+5. **Score each dimension** on the rubric below with a concrete, code-anchored reason
    (cite `file:line`). No vibes — every deduction names a specific defect.
 
 ## Rubric (total 100, threshold = 75)
@@ -80,6 +89,8 @@ issues:                        # concrete, fixable; [] if none. Ordered by sever
     where: <file:line>
     problem: <what is wrong>
     fix: <the specific change to make>
+    rule_candidate: <true|false>  # true if a tool rule (lint/contract/test) should
+                                  # prevent this class of mistake in future
 tests_run: <true|false>       # did you actually execute them?
 tests_result: <pass|fail|not-run> — <evidence/summary>
 summary: <2-3 sentences: would you ship this? what is the single biggest risk?>

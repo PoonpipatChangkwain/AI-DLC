@@ -26,6 +26,7 @@
 | Workflow Planning | [...] | Gate 3 | [...] |
 | Application Design | [...] | — | [...] |
 | Units Generation | [...] | — | [...] |
+| Environment Setup | [... / SKIPPED only if approved at Gate 3] | — | [...] |
 | Build and Test (LLM-as-Judge) | [... / ESCALATED] | Gate 4 | [...] |
 | Operations | [...] | — | [...] |
 
@@ -35,6 +36,10 @@
 |---|---|---|
 | Security Baseline | [YES / NO] | [stage] |
 | Property-based Testing | [YES / NO] | [stage] |
+
+## Verification
+- **Tier**: [T0–T3]
+- **Lock**: [locked_at]
 
 ## Unit Progress
 | Unit | Unit Design | Code Gen | Judge Score | Status |

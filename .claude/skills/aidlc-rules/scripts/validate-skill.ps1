@@ -40,6 +40,21 @@ $commonFiles = @(
 )
 foreach ($f in $commonFiles) { Test-File (Join-Path 'rule-details' $f) }
 
+# --- Construction rules and verification assets ---
+foreach ($f in @(
+    'rule-details\construction\environment-setup.md',
+    'rule-details\construction\code-generation.md',
+    'rule-details\construction\build-and-test.md',
+    'rule-details\construction\verification\python.md',
+    'rule-details\construction\verification\typescript.md',
+    'rule-details\construction\verification\formal-methods.md',
+    'rule-details\construction\verification\correct-loop.md',
+    'scripts\aidlc-check.js',
+    'templates\verification\python\checks.json',
+    'templates\verification\typescript\checks.json',
+    'templates\verification\formal\ReconcileWorkers.tla'
+)) { Test-File $f }
+
 # --- SKILL.md frontmatter validation ---
 $skillPath = Join-Path $skillRoot 'SKILL.md'
 if (Test-Path $skillPath) {

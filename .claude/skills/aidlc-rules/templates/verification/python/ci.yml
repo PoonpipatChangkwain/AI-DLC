@@ -1,0 +1,24 @@
+# .github/workflows/aidlc-verify.yml — the same checks as aidlc-check, on every PR.
+# CI is the enforcement the agent cannot edit around locally; protect this file and
+# the guardrails with CODEOWNERS + required status checks.
+name: aidlc-verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: python -m pip install -e ".[dev]"
+      - name: Guardrails unchanged since approval
+        run: node .claude/skills/aidlc-rules/scripts/aidlc-check.js --verify-lock
+      - name: Canaries still caught
+        run: node .claude/skills/aidlc-rules/scripts/aidlc-check.js --canary
+      - name: All checks
+        run: node .claude/skills/aidlc-rules/scripts/aidlc-check.js

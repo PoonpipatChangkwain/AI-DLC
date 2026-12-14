@@ -42,6 +42,15 @@ resolution, not an approval gate.
 
 ---
 
+## ENFORCEMENT POLICY: the environment enforces, prose advises
+
+Anything a tool can check must be checked by a tool, not stated in prose: types,
+import/architecture contracts, lint rules with fix-it messages, architecture tests,
+property/regression tests, runtime checks, and (for risky concurrency/state) TLA+
+models. The approved design is turned into these guardrails at **Environment Setup**,
+each proven by a canary, locked, run by `aidlc-check`, and enforced by the Stop hook.
+Never weaken a guardrail to get green without explicit user approval.
+
 ## DOCUMENTATION POLICY: Minimal-by-default (token-efficient)
 
 Create **exactly the documents the task needs — no more.** For a small/clear task,
@@ -54,6 +63,8 @@ Create **exactly the documents the task needs — no more.** For a small/clear t
 - `aidlc-docs/inception/plans/execution-plan.md`
 - `aidlc-docs/construction/{unit}/code-summary.md` (one per unit)
 - `aidlc-docs/construction/build-and-test/build-and-test-summary.md` (single file)
+- `aidlc-docs/construction/environment/` — `checks.json`, `environment.lock.json`,
+  `check-results.json` (written by the runner), `environment-summary.md`
 
 **On-demand ONLY when complexity/risk warrants (note the skip in execution-plan.md):**
 - `aidlc-docs/construction/{unit}/design.md` — consolidated Unit Design (business
@@ -302,12 +313,15 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 5. Execute workflow planning:
    - Determine which phases to execute
    - Determine depth level for each phase
+   - Choose the **verification tier** (T0–T3, see `construction/environment-setup.md`)
+     and list the risks that drove it, the architecture rules to enforce, and any
+     TLA+ models (concurrency/state-machine triggers). This is approved at Gate 3.
    - Create multi-package change sequence (if brownfield)
    - Generate workflow visualization (VALIDATE Mermaid syntax before writing)
 6. **MANDATORY**: Validate all content before file creation per content-validation.md rules
 7. **⛔ GATE 3 — Wait for Explicit Approval**: Present the execution plan
    (which stages EXECUTE/SKIP, which docs will/won't be written, per-unit design
-   decisions), emphasizing the user may override any inclusion/exclusion -
+   decisions, verification tier + rules to enforce), emphasizing the user may override any inclusion/exclusion -
    DO NOT PROCEED to Construction until user confirms
 8. **MANDATORY**: Log user's response in audit.md with complete raw input
 
@@ -363,6 +377,7 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 **Focus**: Determine HOW to build it
 
 **Stages in CONSTRUCTION PHASE**:
+- Environment Setup (ALWAYS, once, before the per-unit loop) — guardrails from the design
 - Per-Unit Loop (executes for each unit, NO human gates inside the loop):
   - Unit Design (CONDITIONAL, per-unit) — consolidated business-logic + NFR + infra
   - Code Generation (ALWAYS, per-unit)
@@ -371,6 +386,23 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 **Note**: Each unit is completed fully (design + code) before moving to the next unit.
 The whole loop runs **without stopping for approval** — quality is enforced by the
 LLM-as-Judge loop in Build & Test, and the user already approved the plan at Gate 3.
+
+---
+
+## Environment Setup (ALWAYS — once, before the per-unit loop, NO gate)
+
+1. **MANDATORY**: Log any user input during this stage in audit.md
+2. Load `construction/environment-setup.md`, plus ONLY the language reference you need
+   (`construction/verification/python.md` or `typescript.md`) and, for T3,
+   `construction/verification/formal-methods.md`
+3. Derive the rules table from the approved design; shape the skeleton (layers, ports,
+   value types); install tools; write guardrail files and `checks.json` from
+   `templates/verification/`
+4. Prove every rule bites: `aidlc-check --canary` (all CAUGHT), full run green on the
+   skeleton, then `aidlc-check --lock`. Add the CI workflow.
+5. Write `environment-summary.md`; mark Environment Setup COMPLETE; **AUTO-PROCEED**.
+
+`aidlc-check` = `node .claude/skills/aidlc-rules/scripts/aidlc-check.js`.
 
 ---
 
@@ -411,11 +443,13 @@ Infrastructure Design into ONE stage that writes (at most) a single
    generated code actually honors every stated constraint (e.g. "opens as a plain
    HTML file via file://" → do NOT emit ES modules / bare imports that break under
    file://). A requirement violation here is a Code Generation defect — fix it now.
-5. Write code to the workspace root and a single
+5. **Run `aidlc-check --gate`** and fix the CODE until it passes (never the guardrails).
+   A recurring violation goes through `construction/verification/correct-loop.md`.
+6. Write code to the workspace root and a single
    `aidlc-docs/construction/{unit}/code-summary.md` (markdown summary only).
-6. **AUTO-PROCEED** — no completion menu, no approval wait. Brief note, continue to
+7. **AUTO-PROCEED** — no completion menu, no approval wait. Brief note, continue to
    the next unit (or to Build & Test if this was the last unit).
-7. **MANDATORY**: Log any user input in audit.md
+8. **MANDATORY**: Log any user input in audit.md
 
 ---
 
@@ -423,16 +457,20 @@ Infrastructure Design into ONE stage that writes (at most) a single
 
 1. **MANDATORY**: Log any user input during this phase in audit.md
 2. Load all steps from `construction/build-and-test.md`
-3. Build all units and run the tests (unit / integration / performance / security
-   as applicable). Record results.
+3. Run the full `aidlc-check` (writes `check-results.json`). It must be green before
+   the judge is called — deterministic failures are fixed first, not judged.
 4. **LLM-as-Judge loop** (see build-and-test.md for full mechanics):
    - **Delegate scoring to the independent Opus subagent `llm-as-judge-for-aidlc`**
      (Agent/Task tool, `subagent_type: "llm-as-judge-for-aidlc"`). Do NOT grade your
-     own code — the writer must not be the judge. It returns a structured VERDICT
+     own code — the writer must not be the judge. Pass it `check-results.json` and
+     `environment-summary.md` too. It returns a structured VERDICT
      (per-dimension scores, total, pass, issues). **Threshold = 75. Max 5 iterations.**
    - `while total < 75 and iteration < 5:` the MAIN agent applies the verdict's
      fixes → re-test → re-invoke the judge. Log each iteration's verdict in
      build-and-test-summary.md.
+   - Judge issues flagged `rule_candidate` go through the correct-loop (new rule +
+     canary + re-lock) instead of only a code fix.
+   - After the last fix, re-run the full `aidlc-check` so results match the final code.
    - `total >= 75` → proceed to Gate 4. Iteration 5 still below 75 → STOP and
      **escalate to human review** with the judge's unresolved issues
      (mark the stage `ESCALATED`, not `COMPLETE`, in aidlc-state.md).
@@ -486,6 +524,7 @@ Infrastructure Design into ONE stage that writes (at most) a single
   - **CRITICAL**: Capture user's COMPLETE RAW INPUT exactly as provided
   - **CRITICAL**: Never summarize or paraphrase user input in audit log
   - **CRITICAL**: Log every interaction, not just approvals
+- **Enforce, don't instruct**: design rules become tool checks with canaries (Environment Setup)
 - **Quality Focus**: Complex changes get full treatment, simple changes stay efficient
 - **Content Validation**: Always validate content before file creation per content-validation.md rules
 - **NO EMERGENT GATES**: Do NOT invent approval menus at non-gate stages. At a
@@ -551,6 +590,8 @@ Infrastructure Design into ONE stage that writes (at most) a single
 │   │   ├── user-stories/           # only if User Stories ran
 │   │   └── application-design/     # only if Application Design ran
 │   ├── construction/               # 🟢 CONSTRUCTION PHASE
+│   │   ├── environment/        # checks.json, environment.lock.json,
+│   │   │                       # check-results.json, environment-summary.md, rule-log.md
 │   │   ├── {unit-name}/
 │   │   │   ├── design.md           # consolidated Unit Design — only if complex
 │   │   │   └── code-summary.md     # markdown summary (always, per unit)

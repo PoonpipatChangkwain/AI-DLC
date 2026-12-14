@@ -40,7 +40,9 @@ Application Design focuses on:
   - [ ] Generate components.md with component definitions and high-level responsibilities
   - [ ] Generate component-methods.md with method signatures (business rules detailed later in Unit Design)
   - [ ] Generate services.md with service definitions and orchestration patterns
-  - [ ] Generate component-dependency.md with dependency relationships and communication patterns
+  - [ ] Generate component-dependency.md with dependency relationships and communication patterns,
+        including an explicit **allowed / forbidden dependency** list (each line becomes an
+        enforced architecture contract at Environment Setup)
   - [ ] Validate design completeness and consistency
 
 ### 4. Generate Context-Appropriate Questions

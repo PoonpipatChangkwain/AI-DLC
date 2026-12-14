@@ -25,7 +25,8 @@ Based on [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (
 ├─ agents/
 │  └─ llm-as-judge-for-aidlc.md   # independent Opus judge for Build & Test
 ├─ hooks/
-│  └─ check-judge-verdict.js      # Stop hook enforcing the judge verdict
+│  ├─ check-judge-verdict.js      # Stop hook: passing judge verdict before Gate 4
+│  └─ check-verification.js       # Stop hook: green, fresh, locked checks before Gate 4
 └─ settings.json              # wires up the Stop hook
 AI-DLC-v2.md                  # design notes / workflow reference
 ```
@@ -62,6 +63,20 @@ The workflow runs three phases — 🔵 **Inception** (what & why) → 🟢 **Co
 exactly **4 human approval gates**. All workflow artifacts are written under an
 `aidlc-docs/` folder in the target project. See
 [SKILL.md](.claude/skills/aidlc-rules/SKILL.md) for the full contract.
+
+## Verification environment
+
+The skill does not rely on prompts alone. At **Environment Setup** it turns the
+approved design into checks a tool can run — types, import/architecture contracts,
+lint rules whose messages tell the agent the fix, architecture tests, property tests,
+and TLA+ models for risky concurrency — proves each rule with a **canary** (a planted
+violation that must fail), and **locks** the guardrail files. `scripts/aidlc-check.js`
+runs everything and records evidence; the `check-verification.js` Stop hook refuses
+Gate 4 if checks fail, evidence is stale or hand-written, or a guardrail changed.
+
+Tested templates for Python (Ruff, mypy, import-linter, AST architecture tests,
+Hypothesis, Bandit), TypeScript (tsc strict, dependency-cruiser, Vitest, fast-check)
+and TLA+ live under `.claude/skills/aidlc-rules/templates/verification/`.
 
 ## Validate the skill
 

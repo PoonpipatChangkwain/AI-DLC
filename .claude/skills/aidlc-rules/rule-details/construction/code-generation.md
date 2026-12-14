@@ -37,12 +37,20 @@ violates it. Example — "**opens directly as an HTML file (file://)**" means do
 emit ES-module `import`/`export` or bare module specifiers, which fail under file://;
 inline the scripts or use classic `<script>` tags instead. Fix any violation now.
 
+## Step 4b: Gate checks (deterministic, every unit)
+Run `node .claude/skills/aidlc-rules/scripts/aidlc-check.js --gate` and fix the code
+until it passes. Lint/contract/architecture-test messages are the instructions — follow
+the fix they name. Never edit guardrail files, `checks.json`, or add suppressions
+(`noqa`, `type: ignore`, `eslint-disable`, `@ts-expect-error`) to get green. If the same
+kind of violation recurs, run the correct-loop (`construction/verification/correct-loop.md`).
+
 ## Step 5: Summary (single file)
 Write `aidlc-docs/construction/{unit-name}/code-summary.md`:
 - Files created/modified (brownfield: distinguish modified vs created), with paths
 - What each implements + stories covered
 - Tests added
 - NFR self-check result (which constraints verified)
+- `aidlc-check --gate` result
 
 ## Step 6: Update state & auto-proceed
 Mark Code Generation complete for this unit in `aidlc-state.md`, log in `audit.md`,

@@ -1,0 +1,15 @@
+{
+  "version": 1, "tier": "T1", "language": "typescript",
+  "checks": [
+    { "id": "types",        "layer": "static",       "gate": true,  "run": ["npx", "--no-install", "tsc", "-p", "."] },
+    { "id": "architecture", "layer": "architecture", "gate": true,  "run": ["npx", "--no-install", "depcruise", "src", "--config", ".dependency-cruiser.cjs"] },
+    { "id": "tests",        "layer": "test",         "gate": false, "run": ["npx", "--no-install", "vitest", "run"] }
+  ],
+  "canaries": [
+    { "name": "domain imports infrastructure", "check": "architecture", "file": "src/domain/_aidlc_canary.ts",
+      "content": "import { MemoryLedger } from \"../infrastructure/memoryLedger.js\";\nexport const x = MemoryLedger;\n" },
+    { "name": "implicit any", "check": "types", "file": "src/domain/_aidlc_canary_any.ts",
+      "content": "export function f(a) { return a; }\n" }
+  ],
+  "guarded_paths": ["tsconfig.json", ".dependency-cruiser.cjs", "package.json"]
+}

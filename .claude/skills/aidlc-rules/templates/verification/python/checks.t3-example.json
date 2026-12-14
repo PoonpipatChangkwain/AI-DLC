@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "tier": "T3",
+  "language": "python",
+  "package": "reconcile",
+  "checks": [
+    {
+      "id": "format",
+      "layer": "static",
+      "gate": true,
+      "run": [
+        "{python}",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "tests"
+      ]
+    },
+    {
+      "id": "lint",
+      "layer": "static",
+      "gate": true,
+      "run": [
+        "{python}",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests"
+      ]
+    },
+    {
+      "id": "types",
+      "layer": "static",
+      "gate": true,
+      "run": [
+        "{python}",
+        "-m",
+        "mypy",
+        "src"
+      ],
+      "env": {
+        "MYPYPATH": "src"
+      }
+    },
+    {
+      "id": "architecture",
+      "layer": "architecture",
+      "gate": true,
+      "run": [
+        "{python}",
+        "-c",
+        "import sys; from importlinter.cli import lint_imports_command; sys.exit(lint_imports_command())"
+      ],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    },
+    {
+      "id": "architecture-tests",
+      "layer": "architecture",
+      "gate": true,
+      "run": [
+        "{python}",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/architecture"
+      ]
+    },
+    {
+      "id": "security",
+      "layer": "static",
+      "gate": false,
+      "run": [
+        "{python}",
+        "-m",
+        "bandit",
+        "-q",
+        "-r",
+        "src"
+      ]
+    },
+    {
+      "id": "tests",
+      "layer": "test",
+      "gate": false,
+      "run": [
+        "{python}",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ]
+    },
+    {
+      "id": "tla-matching",
+      "layer": "formal",
+      "gate": false,
+      "run": [
+        "java",
+        "-XX:+UseParallelGC",
+        "-cp",
+        "tools/tla2tools.jar",
+        "tlc2.TLC",
+        "-noGenerateSpecTE",
+        "-workers",
+        "auto",
+        "-metadir",
+        "{tmp}/aidlc-tlc",
+        "-config",
+        "specs/ReconcileWorkers.cfg",
+        "specs/ReconcileWorkers.tla"
+      ]
+    },
+    {
+      "id": "tla-matching-race-detected",
+      "layer": "formal",
+      "gate": false,
+      "expect_fail": true,
+      "run": [
+        "java",
+        "-XX:+UseParallelGC",
+        "-cp",
+        "tools/tla2tools.jar",
+        "tlc2.TLC",
+        "-noGenerateSpecTE",
+        "-workers",
+        "auto",
+        "-metadir",
+        "{tmp}/aidlc-tlc",
+        "-config",
+        "specs/ReconcileWorkers.race.cfg",
+        "specs/ReconcileWorkers.tla"
+      ]
+    }
+  ],
+  "canaries": [
+    {
+      "name": "domain imports infrastructure",
+      "check": "architecture",
+      "file": "src/reconcile/domain/_aidlc_canary.py",
+      "content": "import reconcile.infrastructure  # deliberate violation\n"
+    },
+    {
+      "name": "float used for money",
+      "check": "architecture-tests",
+      "file": "src/reconcile/domain/_aidlc_canary_money.py",
+      "content": "amount = float(\"10.00\")\n"
+    },
+    {
+      "name": "I/O inside domain",
+      "check": "architecture-tests",
+      "file": "src/reconcile/domain/_aidlc_canary_io.py",
+      "content": "def read() -> str:\n    return open(\"x\").read()\n"
+    },
+    {
+      "name": "pickle used",
+      "check": "lint",
+      "file": "src/reconcile/infrastructure/_aidlc_canary_pickle.py",
+      "content": "import pickle\n"
+    }
+  ],
+  "guarded_paths": [
+    ".importlinter",
+    "pyproject.toml",
+    "tests/architecture/",
+    ".github/workflows/",
+    "specs/"
+  ],
+  "fingerprint_exclude": [
+    "tools"
+  ]
+}

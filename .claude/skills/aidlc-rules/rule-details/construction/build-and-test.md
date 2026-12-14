@@ -8,21 +8,25 @@ Do NOT create separate build / unit / integration / performance instruction file
 fold any commands you need to document into the single summary.
 
 ## Prerequisites
+- Environment Setup complete (`checks.json` locked, canaries CAUGHT).
 - Code Generation complete for all units.
 
 ---
 
-## Step 1: Build & run tests
-Build the project and run the applicable test levels (skip those that don't apply):
+## Step 1: Run the verification environment (deterministic first)
 
-| Level | Purpose | Target |
-|---|---|---|
-| Unit | individual functions | meaningful coverage of core logic |
-| Integration | unit/service interactions | key paths covered |
-| Performance | validate NFR perf targets | per NFR (only if NFRs exist) |
-| Security | OWASP basics / dependency scan | 0 critical (only if relevant) |
+```bash
+node .claude/skills/aidlc-rules/scripts/aidlc-check.js --verify-lock   # guardrails unchanged
+node .claude/skills/aidlc-rules/scripts/aidlc-check.js                 # every check → check-results.json
+```
 
-Record actual results (pass/fail counts, coverage, perf numbers).
+Fix the CODE until every check passes. Do not call the judge while a deterministic
+check fails — a tool already gave the answer. Never edit `check-results.json`, never
+weaken a guardrail (see the change policy in `environment-setup.md`), never add
+suppressions to get green.
+
+Performance targets from the NFRs are checks too (a benchmark with a threshold that
+exits non-zero), when the tier or the requirements call for them.
 
 ---
 
@@ -36,7 +40,8 @@ Invoke it with the Agent/Task tool, `subagent_type: "llm-as-judge-for-aidlc"`, p
 - the changed/generated source file paths (workspace root),
 - `aidlc-docs/inception/requirements/requirements.md` (constraints + 5-Why root),
 - the unit's `design.md` if present,
-- the latest test results / how to run the suite,
+- `aidlc-docs/construction/environment/check-results.json` and `environment-summary.md`
+  (what the tools already proved, and the known prose-only gaps to read for),
 - the current iteration number.
 
 It returns a structured `VERDICT` (per-dimension scores on the 100-point rubric —
@@ -51,7 +56,8 @@ iteration = 1
 verdict = invoke_subagent("llm-as-judge-for-aidlc", code, requirements, tests, iteration)
 while verdict.total < 75 and iteration < 5:
     apply_fixes(verdict.issues)   # YOU (main agent) edit the real source files
-    rerun_tests()
+    promote_rule_candidates()     # correct-loop: new rule + canary + --lock
+    run_aidlc_check()             # must be green again before re-judging
     iteration += 1
     verdict = invoke_subagent("llm-as-judge-for-aidlc", code, requirements, tests, iteration)
 
@@ -75,9 +81,11 @@ code.** Never let the judge edit the code it is grading. Log every iteration's v
 ## Build
 - Status: [Success/Failed] · Tool: [...] · Artifacts: [...]
 
-## Tests
-- Unit: [pass/total], coverage [x]%
-- Integration / Performance / Security: [results or N/A]
+## Verification environment
+- Tier: [T0–T3] · Lock verified: [yes/no] · Canaries: [n/n CAUGHT]
+- aidlc-check: [n/n passed] at [ran_at] (per check id: layer, result)
+- Formal: [model → pass; negative control → violation found / N/A]
+- Rules added via correct-loop: [list or none]
 
 ## LLM-as-Judge
 Judge: llm-as-judge-for-aidlc (independent Opus subagent) - final total: [N]/100 - pass: [true/false]
@@ -96,6 +104,9 @@ Judge: llm-as-judge-for-aidlc (independent Opus subagent) - final total: [N]/100
 > **required** — the `.claude/hooks/check-judge-verdict.js` Stop hook blocks the turn
 > from ending if Build & Test is marked complete without a passing judge verdict
 > recorded here. Write it from the SUBAGENT's actual VERDICT, never a self-assessment.
+> A second Stop hook (`check-verification.js`) blocks Gate 4 unless `check-results.json`
+> passed, matches the current code and `checks.json`, the lock holds, and the gate
+> checks pass on a fresh re-run.
 
 ---
 

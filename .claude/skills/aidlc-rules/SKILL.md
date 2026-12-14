@@ -56,7 +56,7 @@ artifact templates live in [templates/](templates/), worked examples in
 | Phase | Focus | Key stages |
 |---|---|---|
 | 🔵 **INCEPTION** | WHAT to build & WHY | Workspace Detection (always) → Reverse Engineering (brownfield) → Requirements Analysis incl. **5-Why root** (always) → User Stories (cond.) → Workflow Planning (always) → Application Design (cond.) → Units Generation (cond.) |
-| 🟢 **CONSTRUCTION** | HOW to build it | Per-unit loop (no gates): **Unit Design** (consolidated biz+NFR+infra, cond.) → Code Generation (always) → then Build & Test with **LLM-as-Judge** loop (always) |
+| 🟢 **CONSTRUCTION** | HOW to build it | **Environment Setup** (always: design → enforced guardrails with canaries) → Per-unit loop (no gates): **Unit Design** (consolidated biz+NFR+infra, cond.) → Code Generation (always) → then Build & Test with **LLM-as-Judge** loop (always) |
 | 🟡 **OPERATIONS** | DEPLOY & RUN | Real phase: monitoring, logging, deploy decision, rollback, post-deploy verification (cond.) |
 
 Stages marked **always** run every time; **conditional** stages run only when the
@@ -94,6 +94,12 @@ code is never graded by the agent that wrote it.
   `code-summary.md`, single `build-and-test-summary.md`); write everything else
   (per-unit `design.md`, ARCHITECTURE/API/DATABASE) only when complexity warrants.
   Never create `construction/plans/` files or per-stage design subfolders.
+- **The environment enforces, prose advises.** At Environment Setup, turn the
+  approved design into tool checks (types, import contracts, lint rules with fix-it
+  messages, architecture tests, property tests, TLA+ for risky concurrency), prove each
+  with a canary, and lock them. Run `scripts/aidlc-check.js --gate` after every unit and
+  the full run before the judge. Never weaken a guardrail without user approval. See
+  `rule-details/construction/environment-setup.md`.
 - **Validate content before writing any file** (Mermaid/ASCII diagrams, escaping)
   per `rule-details/common/content-validation.md`.
 - **Adaptive depth:** create exactly the detail the task needs — minimal for
@@ -107,6 +113,8 @@ code is never graded by the agent that wrote it.
 
 - `scripts/validate-skill.ps1` — verify this skill's structure and that every
   rule-detail file referenced by core-workflow.md exists.
+- `scripts/aidlc-check.js` — run the verification checks, canaries, and the guardrail
+  lock (Node.js; cross-platform).
 - `scripts/init-project.ps1` — scaffold the `aidlc-docs/` tree plus seeded
   `aidlc-state.md` and `audit.md` in a target project directory.
 
